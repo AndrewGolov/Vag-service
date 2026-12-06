@@ -10,7 +10,7 @@ import { selectIsLoading, selectScheduleSlotDuration, selectScheduleWorkTime } f
 import { request } from '../../utils';
 import { setLoaded, setLoading, setSchedule, setServerError } from '../../actions';
 import { WheelLoader } from '../../components';
-import { calendarPlugins, getDateKey } from './utils';
+import { calendarPlugins, getDateKey, getDayClass } from './utils';
 import { SlotsModal } from './components';
 import styled from 'styled-components';
 
@@ -22,23 +22,23 @@ const CalendarContainer = ({ className }) => {
 	const workTimeData = useSelector(selectScheduleWorkTime);
 	const slotDuration = useSelector(selectScheduleSlotDuration);
 
-	console.log('---------workTimeData-------', workTimeData);
-	console.log('--------------isLoading------------', isLoading);
-	console.log('--------------------------slotDuration-----------------------', slotDuration);
+	console.log('----workTimeData----', workTimeData);
+	console.log('----isLoading----', isLoading);
+	console.log('----slotDuration----', slotDuration);
 
-	const getDayClass = ({ date, isPast, isToday, isOther }) => {
-		return [
-			'calendar-day-cell',
-			getDateKey(date) === selectedDate && 'calendar-day-cell--selected',
-			isToday && 'calendar-day-cell--today',
-			isOther && 'calendar-day-cell--other',
-			!isPast && !isOther && 'calendar-day-cell--available',
-		]
-			.filter(Boolean)
-			.join(' ');
-	};
+	const handleDateClick = ({ date, dateStr }) => {
+		const dateKey = getDateKey(date);
 
-	const handleDateClick = ({ dateStr }) => {
+		if (dateKey < getDateKey(new Date())) {
+			return;
+		}
+
+		const isWorkingDay = workTimeData.some(({ day }) => day === date.getDay());
+
+		if (!isWorkingDay) {
+			return;
+		}
+
 		setSelectedDate(dateStr);
 		setSlotsModalIsOpen(true);
 	};
@@ -52,6 +52,10 @@ const CalendarContainer = ({ className }) => {
 					return;
 				}
 				dispatch(setSchedule(schedule));
+			})
+			.catch((error) => {
+				console.error(error);
+				dispatch(setServerError('Не удалось загрузить расписание'));
 			})
 			.finally(() => dispatch(setLoaded()));
 	}, [dispatch]);
@@ -80,11 +84,10 @@ const CalendarContainer = ({ className }) => {
 				buttonClass="calendar-button"
 				dayHeaderClass="calendar-day-header"
 				dayHeaderInnerClass="calendar-day-header-text"
-				dayCellClass={getDayClass}
+				dayCellClass={(props) => getDayClass({ ...props, selectedDate, workTimeData })}
 				dayCellTopClass="calendar-day-top"
 				dayCellTopInnerClass="calendar-day-number"
 				dateClick={handleDateClick}
-				validRange={{ start: getDateKey(new Date()) }}
 				height="auto"
 				fixedWeekCount={false}
 				showNonCurrentDates={false}
@@ -131,11 +134,17 @@ export const Calendar = styled(CalendarContainer)`
 		color: #fdb813;
 		box-shadow: none;
 		font-weight: 600;
+		transition: all 0.2s ease;
 
 		&:hover:not(:disabled) {
 			background: #fdb813;
 			border-color: #fdb813;
 			color: #191a20;
+		}
+
+		&:disabled {
+			opacity: 0.4;
+			cursor: not-allowed;
 		}
 	}
 
@@ -147,31 +156,78 @@ export const Calendar = styled(CalendarContainer)`
 	.calendar-day-number {
 		color: #e1e1e5;
 		text-decoration: none;
+		font-weight: 500;
+		transition: color 0.2s ease;
 	}
 
+	/* Общие стили ячеек */
 	.calendar-day-cell {
-		transition: background 0.2s ease;
+		transition:
+			background 0.2s ease,
+			box-shadow 0.2s ease;
 	}
 
+	/* Рабочие дни */
 	.calendar-day-cell--available {
 		cursor: pointer;
 
 		&:hover {
-			background: rgba(253, 184, 19, 0.07);
+			background: rgba(253, 184, 19, 0.18);
 		}
-	}
-
-	.calendar-day-cell--today {
-		background: rgba(253, 184, 19, 0.06);
 
 		.calendar-day-number {
-			color: #fdb813;
-			font-weight: 700;
+			color: #f3f3f5;
 		}
 	}
 
+	/* Выходные дни */
+	.calendar-day-cell--off {
+		background: rgba(110, 114, 125, 0.22);
+		cursor: not-allowed;
+
+		.calendar-day-number {
+			color: #777b86;
+		}
+
+		&:hover {
+			background: rgba(110, 114, 125, 0.22);
+		}
+	}
+
+	/* Прошедшие дни */
+	.calendar-day-cell--past {
+		background: rgba(110, 114, 125, 0.18);
+		cursor: not-allowed;
+
+		.fc-daygrid-day-frame {
+			background: rgba(110, 114, 125, 0.12);
+		}
+
+		.calendar-day-number {
+			color: #666a74;
+		}
+
+		&:hover {
+			background: rgba(110, 114, 125, 0.18);
+		}
+	}
+
+	/* Сегодня */
+	.calendar-day-cell--today {
+		.fc-daygrid-day-frame {
+			background: rgba(46, 160, 67, 0.32);
+			box-shadow: inset 0 0 0 2px #35b957;
+			border-radius: 6px;
+		}
+
+		.calendar-day-number {
+			color: #62e681;
+			font-weight: 800;
+		}
+	}
+
+	/* Выбранная дата */
 	.calendar-day-cell--selected {
-		background: rgba(253, 184, 19, 0.14);
 		box-shadow: inset 0 0 0 2px #fdb813;
 
 		.calendar-day-number {
@@ -180,19 +236,42 @@ export const Calendar = styled(CalendarContainer)`
 		}
 	}
 
+	/* Даты соседних месяцев */
 	.calendar-day-cell--other {
-		opacity: 0.35;
+		opacity: 0.25;
+		pointer-events: none;
 	}
 
 	@media (max-width: 768px) {
 		padding: 16px;
 
-		.calendar-heading h2 {
-			font-size: 20px;
+		.calendar-heading {
+			margin-bottom: 18px;
+
+			h2 {
+				font-size: 20px;
+			}
 		}
 
 		.calendar-toolbar-title {
 			font-size: 18px;
+		}
+	}
+
+	@media (max-width: 480px) {
+		padding: 12px;
+
+		.calendar-heading p {
+			font-size: 13px;
+		}
+
+		.calendar-toolbar-title {
+			font-size: 16px;
+		}
+
+		.calendar-button {
+			padding: 4px 7px;
+			font-size: 12px;
 		}
 	}
 `;

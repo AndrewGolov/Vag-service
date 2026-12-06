@@ -12,6 +12,7 @@ const mapSchedule = require('./helpers/mapSchedule.js');
 const {register, login} = require('./controllers/user.js')
 const {createCar, getCars, editCar, deleteCar} = require("./controllers/car");
 const {getSchedule} = require('./controllers/schedule');
+const {createScheduleException} = require('./controllers/scheduleException');
 
 
 app.use(express.json());
@@ -96,6 +97,7 @@ app.delete('/api/my-garage/:id', auth, async (req, res) => {
 app.get('/api/account/schedule', auth, async (req, res) => {
 	try {
 		const scheduleData = await getSchedule();
+		await createScheduleException()
 		res.send({error: null, schedule: mapSchedule(scheduleData)})
 	} catch (e) {
 		console.log(e.message, e.code)

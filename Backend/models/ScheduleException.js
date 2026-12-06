@@ -1,7 +1,9 @@
 const {Schema, model} = require('mongoose')
+const {string} = require("yargs");
 
 const ScheduleExceptionSchema = new Schema({
-	date: {type: Date, required: true, unique: true},
+	date: {type: String, required: true, unique: true},
+	isDayOff: {type: Boolean, default: false},
 	startAt: {
 		type: String,
 		required: true,
@@ -13,5 +15,5 @@ const ScheduleExceptionSchema = new Schema({
 
 })
 
-const ScheduleException = model('ScheduleException', ScheduleExceptionSchema)
+const ScheduleException = model('Schedule_exception', ScheduleExceptionSchema)
 module.exports = ScheduleException
