@@ -12,7 +12,9 @@ const mapSchedule = require('./helpers/mapSchedule.js');
 const {register, login} = require('./controllers/user.js')
 const {createCar, getCars, editCar, deleteCar} = require("./controllers/car");
 const {getSchedule} = require('./controllers/schedule');
-const {createScheduleException} = require('./controllers/scheduleException');
+const {getAppointments} = require('./controllers/appointments');
+const {createScheduleException, getScheduleException} = require('./controllers/scheduleException');
+const {getAvailableSlots} = require('./services/slotsCreater')
 
 
 app.use(express.json());
@@ -97,14 +99,27 @@ app.delete('/api/my-garage/:id', auth, async (req, res) => {
 app.get('/api/account/schedule', auth, async (req, res) => {
 	try {
 		const scheduleData = await getSchedule();
-		await createScheduleException()
-		res.send({error: null, schedule: mapSchedule(scheduleData)})
+		const scheduleExceptions = await getScheduleException()
+		res.send({error: null, scheduleData: {schedule: mapSchedule(scheduleData), exceptions: scheduleExceptions}})
+	} catch (e) {
+		console.log(e.message, e.code)
+		if (e.code === 11000) {
+			return res.status(409).json({
+				error: 'Коррекция графика на этот день уже существует',
+			})
+		}
+		res.status(500).json({error: 'Ошибка сервера'});
+	}
+})
+app.patch('/api/account/schedule/slots', auth, async (req, res) => {
+	try {
+		const slots = await getAvailableSlots(req.query.date)
+		res.status(200).json({error: null, slotsData: slots})
 	} catch (e) {
 		console.log(e.message, e.code)
 		res.status(500).json({error: 'Ошибка сервера'});
 	}
 })
-
 
 const startServer = async () => {
 	await mongoose.connect(process.env.MONGO_DB_URL)

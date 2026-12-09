@@ -8,3 +8,4 @@ export * from './select-modal-on-confirm';
 export * from './select-modal-text';
 export * from './select-schedule-slot-duration';
 export * from './select-schedule-work-time';
+export * from './select-schedule-exception-days';

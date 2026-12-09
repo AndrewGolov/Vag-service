@@ -1,12 +1,21 @@
 
 const ScheduleException = require("../models/ScheduleException");
+const mapScheduleException = require("../helpers/mapScheduleExceptions");
+async function getScheduleException() {
+	const exceptions = await ScheduleException.find()
+	if(exceptions.length === 0) {
+		return []
+	}
+	return mapScheduleException(exceptions)
+}
 
 async function createScheduleException() {
-	const exception = await ScheduleException.create({
-		date: '2027-01-03',
+	return await ScheduleException.create({
+		date: '2027-01-01',
 		isDayOff: true,
-		startAt: '00:00:00',
-		endAt: '23:59:59',
+		startTime: '00:00:00',
+		endTime: '23:59:59',
 	})
 }
-module.exports = { createScheduleException }
+
+module.exports = { createScheduleException,getScheduleException }

@@ -8,13 +8,10 @@ const ScheduleSchema = new Schema({
 				required: true,
 				min: 0,
 				max: 6
-
 			},
 			startTime: {
 				type: String,
 				required: true,
-
-
 			},
 			endTime: {
 				type: String,

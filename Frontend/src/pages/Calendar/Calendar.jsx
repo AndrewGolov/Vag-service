@@ -6,12 +6,13 @@ import '@fullcalendar/react/themes/forma/theme.css';
 import '@fullcalendar/react/themes/forma/palettes/red.css';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { selectIsLoading, selectScheduleSlotDuration, selectScheduleWorkTime } from '../../selector';
+import { selectIsLoading, selectScheduleWorkTime, selectScheduleExceptionDays } from '../../selector';
 import { request } from '../../utils';
 import { setLoaded, setLoading, setSchedule, setServerError } from '../../actions';
 import { WheelLoader } from '../../components';
 import { calendarPlugins, getDateKey, getDayClass } from './utils';
 import { SlotsModal } from './components';
+
 import styled from 'styled-components';
 
 const CalendarContainer = ({ className }) => {
@@ -20,11 +21,7 @@ const CalendarContainer = ({ className }) => {
 	const dispatch = useDispatch();
 	const isLoading = useSelector(selectIsLoading);
 	const workTimeData = useSelector(selectScheduleWorkTime);
-	const slotDuration = useSelector(selectScheduleSlotDuration);
-
-	console.log('----workTimeData----', workTimeData);
-	console.log('----isLoading----', isLoading);
-	console.log('----slotDuration----', slotDuration);
+	const exceptionDays = useSelector(selectScheduleExceptionDays);
 
 	const handleDateClick = ({ date, dateStr }) => {
 		const dateKey = getDateKey(date);
@@ -32,12 +29,10 @@ const CalendarContainer = ({ className }) => {
 		if (dateKey < getDateKey(new Date())) {
 			return;
 		}
-
+		const exception = exceptionDays.find(({ date }) => date === dateKey);
 		const isWorkingDay = workTimeData.some(({ day }) => day === date.getDay());
-
-		if (!isWorkingDay) {
-			return;
-		}
+		const isAvailable = exception ? !exception.isDayOff : isWorkingDay;
+		if (!isAvailable) return;
 
 		setSelectedDate(dateStr);
 		setSlotsModalIsOpen(true);
@@ -46,19 +41,19 @@ const CalendarContainer = ({ className }) => {
 	useEffect(() => {
 		dispatch(setLoading());
 		request('/api/account/schedule')
-			.then(({ error, schedule }) => {
+			.then(({ error, scheduleData }) => {
 				if (error) {
 					dispatch(setServerError(error));
 					return;
 				}
-				dispatch(setSchedule(schedule));
+				dispatch(setSchedule(scheduleData));
 			})
 			.catch((error) => {
 				console.error(error);
 				dispatch(setServerError('Не удалось загрузить расписание'));
 			})
 			.finally(() => dispatch(setLoaded()));
-	}, [dispatch]);
+	}, [dispatch, selectedDate]);
 	if (isLoading) return <WheelLoader />;
 
 	return (
@@ -84,7 +79,7 @@ const CalendarContainer = ({ className }) => {
 				buttonClass="calendar-button"
 				dayHeaderClass="calendar-day-header"
 				dayHeaderInnerClass="calendar-day-header-text"
-				dayCellClass={(props) => getDayClass({ ...props, selectedDate, workTimeData })}
+				dayCellClass={(props) => getDayClass({ ...props, selectedDate, workTimeData, exceptionDays })}
 				dayCellTopClass="calendar-day-top"
 				dayCellTopInnerClass="calendar-day-number"
 				dateClick={handleDateClick}
@@ -92,7 +87,11 @@ const CalendarContainer = ({ className }) => {
 				fixedWeekCount={false}
 				showNonCurrentDates={false}
 			/>
-			<SlotsModal isOpen={slotsModalIsOpen} onCancel={() => setSlotsModalIsOpen(false)} />
+			<SlotsModal
+				isOpen={slotsModalIsOpen}
+				onCancel={() => setSlotsModalIsOpen(false)}
+				selectedDate={selectedDate}
+			/>
 		</div>
 	);
 };

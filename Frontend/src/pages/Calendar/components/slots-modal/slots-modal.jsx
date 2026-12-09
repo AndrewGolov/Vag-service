@@ -1,10 +1,11 @@
 /* eslint-disable react-refresh/only-export-components */
-
-import { useEffect, useCallback } from 'react';
-import { FiHelpCircle } from 'react-icons/fi';
+import { useEffect, useCallback, useState } from 'react';
+import { FiList  } from 'react-icons/fi';
+import { request } from '../../../../utils';
 import styled from 'styled-components';
 
-const SlotsModalContainer = ({ className, isOpen, onCancel, slotsData }) => {
+const SlotsModalContainer = ({ className, isOpen, onCancel, selectedDate }) => {
+	const [slotsData, setSlotsData] = useState(null);
 	const handleEscape = useCallback(
 		({ key }) => {
 			if (key === 'Escape') {
@@ -16,13 +17,19 @@ const SlotsModalContainer = ({ className, isOpen, onCancel, slotsData }) => {
 
 	useEffect(() => {
 		if (!isOpen) return;
-
+		
 		document.addEventListener('keydown', handleEscape);
+		request(`/api/account/schedule/slots?date=${selectedDate}`, 'PATCH').then((resp) =>
+			console.log('----MODAL__RESP----', resp),
+		);
 
 		return () => {
 			document.removeEventListener('keydown', handleEscape);
 		};
-	}, [isOpen, handleEscape]);
+		
+	}, [isOpen, handleEscape,selectedDate]);
+	console.log('----Slots Data__MODAL----', slotsData);
+
 
 	if (!isOpen) return null;
 
@@ -38,7 +45,7 @@ const SlotsModalContainer = ({ className, isOpen, onCancel, slotsData }) => {
 			>
 				<section className="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
 					<div className="modal-icon">
-						<FiHelpCircle />
+						<FiList />
 					</div>
 					{!slotsData || slotsData.length === 0 ? (
 						<div>

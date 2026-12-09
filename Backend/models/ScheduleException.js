@@ -4,15 +4,14 @@ const {string} = require("yargs");
 const ScheduleExceptionSchema = new Schema({
 	date: {type: String, required: true, unique: true},
 	isDayOff: {type: Boolean, default: false},
-	startAt: {
+	startTime: {
 		type: String,
 		required: true,
 	},
-	endAt: {
+	endTime: {
 		type: String,
 		required: true,
 	}
-
 })
 
 const ScheduleException = model('Schedule_exception', ScheduleExceptionSchema)
