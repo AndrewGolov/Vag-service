@@ -4,7 +4,7 @@ import ruLocale from '@fullcalendar/react/locales/ru';
 import '@fullcalendar/react/skeleton.css';
 import '@fullcalendar/react/themes/forma/theme.css';
 import '@fullcalendar/react/themes/forma/palettes/red.css';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectIsLoading, selectScheduleWorkTime, selectScheduleExceptionDays } from '../../selector';
 import { request } from '../../utils';
@@ -17,26 +17,42 @@ import styled from 'styled-components';
 
 const CalendarContainer = ({ className }) => {
 	const [selectedDate, setSelectedDate] = useState(null);
+	const [slotsData, setSlotsData] = useState([]);
 	const [slotsModalIsOpen, setSlotsModalIsOpen] = useState(false);
+	const [isLoadingSlots, setIsLoadingSlots] = useState(false);
 	const dispatch = useDispatch();
 	const isLoading = useSelector(selectIsLoading);
 	const workTimeData = useSelector(selectScheduleWorkTime);
 	const exceptionDays = useSelector(selectScheduleExceptionDays);
 
-	const handleDateClick = ({ date, dateStr }) => {
+	const handleDateClick = useCallback(({ date, dateStr }) => {
 		const dateKey = getDateKey(date);
 
 		if (dateKey < getDateKey(new Date())) {
 			return;
 		}
-		const exception = exceptionDays.find(({ date }) => date === dateKey);
-		const isWorkingDay = workTimeData.some(({ day }) => day === date.getDay());
-		const isAvailable = exception ? !exception.isDayOff : isWorkingDay;
-		if (!isAvailable) return;
 
 		setSelectedDate(dateStr);
-		setSlotsModalIsOpen(true);
-	};
+	}, []);
+
+	useEffect(() => {
+		if (!selectedDate) return;
+		setIsLoadingSlots(true);
+		request(`/api/account/schedule/slots?date=${selectedDate}`)
+			.then(({ error, slotsData }) => {
+				if (error) {
+					throw new Error(error);
+				}
+
+				setSlotsData(slotsData);
+				setSlotsModalIsOpen(true);
+			})
+			.catch((e) => {
+				console.error(e);
+				dispatch(setServerError('Ошибка сервера, повторите попытку позже'));
+			})
+			.finally(() => setIsLoadingSlots(false));
+	}, [selectedDate, dispatch]);
 
 	useEffect(() => {
 		dispatch(setLoading());
@@ -48,12 +64,12 @@ const CalendarContainer = ({ className }) => {
 				}
 				dispatch(setSchedule(scheduleData));
 			})
-			.catch((error) => {
-				console.error(error);
+			.catch((e) => {
+				console.error(e);
 				dispatch(setServerError('Не удалось загрузить расписание'));
 			})
 			.finally(() => dispatch(setLoaded()));
-	}, [dispatch, selectedDate]);
+	}, [dispatch]);
 	if (isLoading) return <WheelLoader />;
 
 	return (
@@ -87,10 +103,18 @@ const CalendarContainer = ({ className }) => {
 				fixedWeekCount={false}
 				showNonCurrentDates={false}
 			/>
+
+			{isLoadingSlots && (
+				<div className="slots-loader-overlay">
+					<WheelLoader text="Загрузка доступных слотов..." />
+				</div>
+			)}
+
 			<SlotsModal
 				isOpen={slotsModalIsOpen}
 				onCancel={() => setSlotsModalIsOpen(false)}
 				selectedDate={selectedDate}
+				slotsData={slotsData}
 			/>
 		</div>
 	);
@@ -101,6 +125,36 @@ export const Calendar = styled(CalendarContainer)`
 	border-radius: 16px;
 	background: linear-gradient(145deg, #202229, #191a20);
 	border: 1px solid rgba(255, 255, 255, 0.07);
+	position: relative;
+
+	.slots-loader-overlay {
+		position: absolute;
+		inset: 0;
+		z-index: 20;
+
+		display: flex;
+		align-items: center;
+		justify-content: center;
+
+		border-radius: inherit;
+
+		background: rgba(25, 26, 32, 0.48);
+
+		backdrop-filter: blur(7px);
+		-webkit-backdrop-filter: blur(7px);
+
+		animation: loader-appearance 0.2s ease-out;
+	}
+
+	@keyframes loader-appearance {
+		from {
+			opacity: 0;
+		}
+
+		to {
+			opacity: 1;
+		}
+	}
 
 	.calendar-heading {
 		margin-bottom: 24px;

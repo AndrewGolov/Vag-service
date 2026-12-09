@@ -20,6 +20,8 @@ const ScheduleSchema = new Schema({
 		}
 	],
 	slotDuration: {type: Number, required: true,},
+	window: {type: Number, required: true,}
+
 })
 
 const Schedule = model('Schedule', ScheduleSchema)

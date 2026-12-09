@@ -1,11 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useEffect, useCallback, useState } from 'react';
-import { FiList  } from 'react-icons/fi';
-import { request } from '../../../../utils';
+import { useEffect, useCallback } from 'react';
+import { FiList } from 'react-icons/fi';
 import styled from 'styled-components';
 
-const SlotsModalContainer = ({ className, isOpen, onCancel, selectedDate }) => {
-	const [slotsData, setSlotsData] = useState(null);
+const SlotsModalContainer = ({ className, isOpen, onCancel, slotsData }) => {
 	const handleEscape = useCallback(
 		({ key }) => {
 			if (key === 'Escape') {
@@ -17,19 +15,13 @@ const SlotsModalContainer = ({ className, isOpen, onCancel, selectedDate }) => {
 
 	useEffect(() => {
 		if (!isOpen) return;
-		
+
 		document.addEventListener('keydown', handleEscape);
-		request(`/api/account/schedule/slots?date=${selectedDate}`, 'PATCH').then((resp) =>
-			console.log('----MODAL__RESP----', resp),
-		);
 
 		return () => {
 			document.removeEventListener('keydown', handleEscape);
 		};
-		
-	}, [isOpen, handleEscape,selectedDate]);
-	console.log('----Slots Data__MODAL----', slotsData);
-
+	}, [isOpen, handleEscape]);
 
 	if (!isOpen) return null;
 
@@ -43,35 +35,58 @@ const SlotsModalContainer = ({ className, isOpen, onCancel, selectedDate }) => {
 					}
 				}}
 			>
-				<section className="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+				<section
+					className="modal-box"
+					role="dialog"
+					aria-modal="true"
+					aria-labelledby="modal-title"
+				>
 					<div className="modal-icon">
 						<FiList />
 					</div>
+
 					{!slotsData || slotsData.length === 0 ? (
-						<div>
-							<span>
-								На данный момент свободных подъемников нет. Попробуйте позже или выберите другой день
-							</span>
-							<button type="button" className="cancel-button" onClick={onCancel}>
-								Назад
-							</button>
+						<div className="empty-slots">
+							<h2 id="modal-title">Свободных мест нет</h2>
+							<p>
+								На данный момент свободных подъемников нет.
+								Попробуйте позже или выберите другой день.
+							</p>
 						</div>
 					) : (
 						<div className="modal-content">
-							<h2 id="modal-title">Подтверждение действия</h2>
-							<p>Выберите время на которое хотите записаться</p>
-							<ul>
-								{slotsData.map(({ time }, i) => (
-									<li key={i}>
-										<button>{time}</button>
-									</li>
-								))}
-							</ul>
+							<h2 id="modal-title">Выберите время записи</h2>
+							<p>Доступное время для обслуживания автомобиля</p>
+
+							<div className="slots-container">
+								<ul className="slots-list">
+									{slotsData.map(({ startTime, endTime }) => (
+										<li key={`${startTime}-${endTime}`}>
+											<button
+												type="button"
+												className="slot-button"
+											>
+												<span className="slot-time">
+													{startTime}
+												</span>
+												<span className="slot-divider" />
+												<span className="slot-time">
+													{endTime}
+												</span>
+											</button>
+										</li>
+									))}
+								</ul>
+							</div>
 						</div>
 					)}
 
 					<div className="modal-buttons">
-						<button type="button" className="cancel-button" onClick={onCancel}>
+						<button
+							type="button"
+							className="cancel-button"
+							onClick={onCancel}
+						>
 							Отмена
 						</button>
 					</div>
@@ -93,9 +108,9 @@ export const SlotsModal = styled(SlotsModalContainer)`
 		align-items: center;
 		justify-content: center;
 		padding: 20px;
-		background: rgba(7, 8, 12, 0.68);
-		backdrop-filter: blur(10px);
-		-webkit-backdrop-filter: blur(10px);
+		background: rgba(7, 8, 12, 0.72);
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
 		animation: overlay-appear 0.3s ease both;
 	}
 
@@ -105,15 +120,23 @@ export const SlotsModal = styled(SlotsModalContainer)`
 		align-items: center;
 		flex-direction: column;
 		width: 100%;
-		max-width: 410px;
+		max-width: 430px;
+		max-height: min(680px, 90vh);
 		padding: 30px 28px 26px;
+		overflow: hidden;
+
 		border: 1px solid rgba(253, 184, 19, 0.24);
 		border-radius: 20px;
-		background: linear-gradient(145deg, rgba(255, 255, 255, 0.075), transparent 55%), rgba(29, 30, 37, 0.96);
+
+		background:
+			linear-gradient(145deg, rgba(255, 255, 255, 0.075), transparent 55%),
+			rgba(29, 30, 37, 0.97);
+
 		box-shadow:
 			0 24px 70px rgba(0, 0, 0, 0.55),
 			0 0 35px rgba(253, 184, 19, 0.06),
 			inset 0 1px 0 rgba(255, 255, 255, 0.09);
+
 		backdrop-filter: blur(24px);
 		-webkit-backdrop-filter: blur(24px);
 		text-align: center;
@@ -124,9 +147,11 @@ export const SlotsModal = styled(SlotsModalContainer)`
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		flex-shrink: 0;
 		width: 58px;
 		height: 58px;
 		margin-bottom: 20px;
+
 		border: 1px solid rgba(253, 184, 19, 0.3);
 		border-radius: 17px;
 		background: rgba(253, 184, 19, 0.09);
@@ -140,9 +165,13 @@ export const SlotsModal = styled(SlotsModalContainer)`
 		}
 	}
 
-	.modal-content {
+	.modal-content,
+	.empty-slots {
+		width: 100%;
+		min-height: 0;
+
 		h2 {
-			margin: 0 0 12px;
+			margin: 0 0 10px;
 			color: #f1f1f2;
 			font-size: 19px;
 			font-weight: 700;
@@ -151,18 +180,115 @@ export const SlotsModal = styled(SlotsModalContainer)`
 		p {
 			margin: 0;
 			color: #a5a6ae;
-			font-size: 14px;
-			line-height: 1.65;
-			overflow-wrap: anywhere;
+			font-size: 13px;
+			line-height: 1.6;
 		}
+	}
+
+	.slots-container {
+		max-height: 340px;
+		margin-top: 24px;
+		padding: 2px 5px 2px 2px;
+		overflow-y: auto;
+
+		scrollbar-width: thin;
+		scrollbar-color: rgba(253, 184, 19, 0.4) rgba(255, 255, 255, 0.04);
+
+		&::-webkit-scrollbar {
+			width: 5px;
+		}
+
+		&::-webkit-scrollbar-track {
+			border-radius: 10px;
+			background: rgba(255, 255, 255, 0.04);
+		}
+
+		&::-webkit-scrollbar-thumb {
+			border-radius: 10px;
+			background: rgba(253, 184, 19, 0.4);
+		}
+	}
+
+	.slots-list {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 10px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.slot-button {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 9px;
+		width: 100%;
+		min-height: 52px;
+		padding: 10px 8px;
+
+		border: 1px solid rgba(253, 184, 19, 0.2);
+		border-radius: 11px;
+
+		background:
+			linear-gradient(145deg, rgba(255, 255, 255, 0.045), transparent),
+			rgba(253, 184, 19, 0.045);
+
+		color: #e8e8eb;
+		cursor: pointer;
+
+		transition:
+			background 0.2s ease,
+			border-color 0.2s ease,
+			box-shadow 0.2s ease,
+			transform 0.2s ease;
+
+		&:hover {
+			transform: translateY(-2px);
+			border-color: rgba(253, 184, 19, 0.75);
+			background: rgba(253, 184, 19, 0.13);
+			box-shadow:
+				0 5px 18px rgba(253, 184, 19, 0.09),
+				inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+			.slot-time {
+				color: #fdb813;
+			}
+
+			.slot-divider {
+				background: rgba(253, 184, 19, 0.5);
+			}
+		}
+
+		&:active {
+			transform: scale(0.97);
+		}
+
+		&:focus-visible {
+			outline: 2px solid #fdb813;
+			outline-offset: 3px;
+		}
+	}
+
+	.slot-time {
+		color: #e6e6e9;
+		font-size: 14px;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		transition: color 0.2s ease;
+	}
+
+	.slot-divider {
+		width: 13px;
+		height: 1px;
+		background: rgba(255, 255, 255, 0.25);
+		transition: background 0.2s ease;
 	}
 
 	.modal-buttons {
 		display: flex;
-		flex-direction: column;
-		gap: 10px;
 		width: 100%;
-		margin-top: 26px;
+		margin-top: 24px;
 
 		button {
 			width: 100%;
@@ -172,10 +298,10 @@ export const SlotsModal = styled(SlotsModalContainer)`
 			font-weight: 700;
 			letter-spacing: 0.5px;
 			cursor: pointer;
+
 			transition:
 				transform 0.25s ease,
 				background 0.25s ease,
-				box-shadow 0.25s ease,
 				border-color 0.25s ease;
 
 			&:focus-visible {
@@ -186,19 +312,6 @@ export const SlotsModal = styled(SlotsModalContainer)`
 			&:active {
 				transform: scale(0.98);
 			}
-		}
-	}
-
-	.confirm-button {
-		border: 1px solid rgba(253, 184, 19, 0.75);
-		background: linear-gradient(135deg, #fdb813, #e9a400);
-		color: #202127;
-		box-shadow: 0 5px 18px rgba(253, 184, 19, 0.13);
-
-		&:hover {
-			transform: translateY(-2px);
-			filter: brightness(1.08);
-			box-shadow: 0 8px 24px rgba(253, 184, 19, 0.23);
 		}
 	}
 
@@ -239,12 +352,21 @@ export const SlotsModal = styled(SlotsModalContainer)`
 
 	@media (max-width: 480px) {
 		.modal-box {
-			max-width: 340px;
-			padding: 26px 22px 22px;
+			max-width: 360px;
+			padding: 26px 20px 22px;
 		}
 
-		.modal-content h2 {
-			font-size: 17px;
+		.slots-list {
+			gap: 8px;
+		}
+
+		.slot-button {
+			min-height: 48px;
+			gap: 6px;
+		}
+
+		.slot-time {
+			font-size: 13px;
 		}
 	}
 
@@ -254,6 +376,7 @@ export const SlotsModal = styled(SlotsModalContainer)`
 			animation: none;
 		}
 
+		.slot-button,
 		.modal-buttons button {
 			transition: none;
 		}

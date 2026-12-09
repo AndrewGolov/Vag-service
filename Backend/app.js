@@ -111,7 +111,7 @@ app.get('/api/account/schedule', auth, async (req, res) => {
 		res.status(500).json({error: 'Ошибка сервера'});
 	}
 })
-app.patch('/api/account/schedule/slots', auth, async (req, res) => {
+app.get('/api/account/schedule/slots', auth, async (req, res) => {
 	try {
 		const slots = await getAvailableSlots(req.query.date)
 		res.status(200).json({error: null, slotsData: slots})
