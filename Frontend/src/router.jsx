@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 import { App } from './App';
-import { Home, Auth, AccPage, Garage, Calendar } from './pages';
+import { Home, Auth, AccPage, Garage, Calendar, AppointmentFormPage } from './pages';
 import { GarageLayout, CarForm } from './pages/garage/components';
 
 export const router = createBrowserRouter([
@@ -44,6 +44,10 @@ export const router = createBrowserRouter([
 					{
 						path: 'entry',
 						element: <Calendar />,
+					},
+					{
+						path: 'appointment_form',
+						element: <AppointmentFormPage />,
 					},
 
 					{

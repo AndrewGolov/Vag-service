@@ -37,6 +37,7 @@ const CalendarContainer = ({ className }) => {
 
 	useEffect(() => {
 		if (!selectedDate) return;
+		// eslint-disable-next-line react-hooks/set-state-in-effect
 		setIsLoadingSlots(true);
 		request(`/api/account/schedule/slots?date=${selectedDate}`)
 			.then(({ error, slotsData }) => {

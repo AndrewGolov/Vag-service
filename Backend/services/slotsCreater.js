@@ -11,19 +11,15 @@ function minutesToTime(minutes) {
 function getMinTimeSlot() {
 	const minDate = new Date();
 	minDate.setMinutes(minDate.getMinutes() + 120);
-
 	return minDate;
 }
 
 function filterAvailableSlots(slots, date) {
 	const minSlotTime = getMinTimeSlot();
-
 	return slots.filter(({ startTime }) => {
 		const [hours, minutes] = startTime.split(':').map(Number);
 		const [year, month, day] = date.split('-').map(Number);
-
 		const slotDate = new Date(year, month - 1, day, hours, minutes);
-
 		return slotDate >= minSlotTime;
 	});
 }

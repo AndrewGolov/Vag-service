@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useEffect, useCallback } from 'react';
+import { Link } from 'react-router';
 import { FiList } from 'react-icons/fi';
 import styled from 'styled-components';
 
@@ -62,8 +63,8 @@ const SlotsModalContainer = ({ className, isOpen, onCancel, slotsData }) => {
 								<ul className="slots-list">
 									{slotsData.map(({ startTime, endTime }) => (
 										<li key={`${startTime}-${endTime}`}>
-											<button
-												type="button"
+											<Link
+												to={`/account/appointment_form?startTime=${startTime}&endTime=${endTime}`}
 												className="slot-button"
 											>
 												<span className="slot-time">
@@ -73,7 +74,7 @@ const SlotsModalContainer = ({ className, isOpen, onCancel, slotsData }) => {
 												<span className="slot-time">
 													{endTime}
 												</span>
-											</button>
+											</Link>
 										</li>
 									))}
 								</ul>
