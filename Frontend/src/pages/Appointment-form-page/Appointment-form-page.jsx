@@ -1,6 +1,6 @@
 
 /* eslint-disable react-refresh/only-export-components */
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
 import { useDispatch, useSelector } from 'react-redux';
 import { useCallback } from 'react';
 import { WheelLoader } from '../../components';
@@ -17,12 +17,7 @@ const AppointmentFormPageContainer = ({ className }) => {
 	const user = useSelector(selectUser);
 	const cars = useSelector(selectAccCars);
 	const isLoading = useSelector(selectIsLoading);
-
-	const [searchParams] = useSearchParams();
-
-	const startTime = searchParams.get('startTime');
-	const endTime = searchParams.get('endTime');
-
+	
 	const getCars = useCallback(
 		({ cars }) => dispatch(setCars(cars)),
 		[dispatch],
@@ -66,7 +61,7 @@ const AppointmentFormPageContainer = ({ className }) => {
 							<p>Выбранное время обслуживания</p>
 						</div>
 					</div>
-
+					{/*
 					<div className="appointment-time">
 						<div className="time-icon">◷</div>
 						<div className="time-content">
@@ -79,7 +74,7 @@ const AppointmentFormPageContainer = ({ className }) => {
 						</div>
 						<span className="time-status">Выбрано</span>
 					</div>
-
+						*/}
 					<div className="section-divider" />
 
 					<div className="section-heading">
@@ -115,7 +110,28 @@ const AppointmentFormPageContainer = ({ className }) => {
 					<div className="services-placeholder">
 						<span className="placeholder-icon">+</span>
 						<div>
+							<strong>Тормозная система</strong>
+							<p>Здесь появится перечень доступных услуг сервиса</p>
+						</div>
+					</div>
+					<div className="services-placeholder">
+						<span className="placeholder-icon">+</span>
+						<div>
+							<strong>Ходовая часть</strong>
+							<p>Здесь появится перечень доступных услуг сервиса</p>
+						</div>
+					</div>
+					<div className="services-placeholder">
+						<span className="placeholder-icon">+</span>
+						<div>
 							<strong>Выбор услуг</strong>
+							<p>Здесь появится перечень доступных услуг сервиса</p>
+						</div>
+					</div>
+					<div className="services-placeholder">
+						<span className="placeholder-icon">+</span>
+						<div>
+							<strong>Ежегодное ТО</strong>
 							<p>Здесь появится перечень доступных услуг сервиса</p>
 						</div>
 					</div>

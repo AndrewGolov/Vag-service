@@ -7,13 +7,13 @@ const NavigationMenuContainer = ({ className }) => {
 		<nav className={className}>
 			<ul>
 				<li>
-					<NavLink to="/account/my-garage">В гараж</NavLink>
-				</li>
-				<li>
-					<NavLink to="/account/entry">Записаться</NavLink>
-				</li>
-				<li>
 					<NavLink to="/account/service">Услуги</NavLink>
+				</li>
+				<li>
+					<NavLink to="/account/my-garage">Мои автомобили</NavLink>
+				</li>
+				<li>
+					<NavLink to="/account/appointment_form">Записаться</NavLink>
 				</li>
 			</ul>
 		</nav>

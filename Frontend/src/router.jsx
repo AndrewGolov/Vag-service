@@ -41,10 +41,7 @@ export const router = createBrowserRouter([
 							},
 						],
 					},
-					{
-						path: 'entry',
-						element: <Calendar />,
-					},
+					
 					{
 						path: 'appointment_form',
 						element: <AppointmentFormPage />,
