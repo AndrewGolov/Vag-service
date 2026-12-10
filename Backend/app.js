@@ -87,7 +87,8 @@ app.patch('/api/my-garage/:id', auth, async (req, res) => {
 })
 app.delete('/api/my-garage/:id', auth, async (req, res) => {
 	try {
-		await deleteCar(req.params.id, req.body)
+		console.log('----req.user.id__90-----',req.user.id)
+		await deleteCar(req.params.id, req.user.id)
 		console.log(`Автомобиль с ID ${req.params.id} удален из БД`)
 		res.send({error: null})
 
