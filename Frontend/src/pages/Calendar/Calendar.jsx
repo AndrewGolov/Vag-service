@@ -8,9 +8,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectIsLoading, selectScheduleWorkTime, selectScheduleExceptionDays } from '../../selector';
 import { request } from '../../utils';
-import { setLoaded, setLoading, setSchedule, setServerError } from '../../actions';
+import { setSchedule, setServerError } from '../../actions';
 import { WheelLoader } from '../../components';
 import { calendarPlugins, getDateKey, getDayClass } from './utils';
+import { useFetchData } from '../../hooks';
 import { SlotsModal } from './components';
 
 import styled from 'styled-components';
@@ -35,6 +36,8 @@ const CalendarContainer = ({ className }) => {
 		setSelectedDate(dateStr);
 	}, []);
 
+	const getSchedule = useCallback(({scheduleData}) => dispatch(setSchedule(scheduleData)), [dispatch]);
+
 	useEffect(() => {
 		if (!selectedDate) return;
 		// eslint-disable-next-line react-hooks/set-state-in-effect
@@ -55,22 +58,12 @@ const CalendarContainer = ({ className }) => {
 			.finally(() => setIsLoadingSlots(false));
 	}, [selectedDate, dispatch]);
 
-	useEffect(() => {
-		dispatch(setLoading());
-		request('/api/account/schedule')
-			.then(({ error, scheduleData }) => {
-				if (error) {
-					dispatch(setServerError(error));
-					return;
-				}
-				dispatch(setSchedule(scheduleData));
-			})
-			.catch((e) => {
-				console.error(e);
-				dispatch(setServerError('Не удалось загрузить расписание'));
-			})
-			.finally(() => dispatch(setLoaded()));
-	}, [dispatch]);
+	useFetchData({
+		url: '/api/account/schedule',
+		onSuccess: getSchedule,
+		errorMessage: 'Не удалось загрузить расписание',
+	});
+
 	if (isLoading) return <WheelLoader />;
 
 	return (
