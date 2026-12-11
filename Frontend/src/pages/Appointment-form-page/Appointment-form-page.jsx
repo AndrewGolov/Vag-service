@@ -54,14 +54,14 @@ const AppointmentFormPageContainer = ({ className }) => {
 				</div>
 
 				<div className="form-card">
+					{/*	
 					<div className="section-heading">
-						
 						<div>
 							<h2>Детали записи</h2>
 							<p>Выбранное время обслуживания</p>
 						</div>
 					</div>
-					{/*
+					
 					<div className="appointment-time">
 						<div className="time-icon">◷</div>
 						<div className="time-content">
@@ -74,8 +74,8 @@ const AppointmentFormPageContainer = ({ className }) => {
 						</div>
 						<span className="time-status">Выбрано</span>
 					</div>
-						*/}
 					<div className="section-divider" />
+						*/}
 
 					<div className="section-heading">
 						
@@ -140,7 +140,7 @@ const AppointmentFormPageContainer = ({ className }) => {
 						<Link to="/account/entry" className="back-button">
 							Назад
 						</Link>
-						<button type="button" className="submit-button">
+						<button type="button" className="submit-button" onClick={() => alert('Запись оформлена!')}>
 							Разместить запись
 							<span>→</span>
 						</button>
