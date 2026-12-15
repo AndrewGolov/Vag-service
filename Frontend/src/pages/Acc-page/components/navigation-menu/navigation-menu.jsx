@@ -7,7 +7,7 @@ const NavigationMenuContainer = ({ className }) => {
 		<nav className={className}>
 			<ul>
 				<li>
-					<NavLink to="/account/service">Услуги</NavLink>
+					<NavLink to="/account/services">Услуги</NavLink>
 				</li>
 				<li>
 					<NavLink to="/account/my-garage">Мои автомобили</NavLink>

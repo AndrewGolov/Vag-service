@@ -15,12 +15,20 @@ const {getSchedule} = require('./controllers/schedule');
 const {getAppointments} = require('./controllers/appointments');
 const {createScheduleException, getScheduleException} = require('./controllers/scheduleException');
 const {getAvailableSlots} = require('./services/slotsCreater')
+const {createWork, getWork, updateWork, deleteWork} = require('./controllers/works');
+const {
+	createServiceGroup,
+	getServiceGroup,
+	updateServiceGroup,
+	deleteServiceGroup
+} = require('./controllers/serviceGroup');
 
 
 app.use(express.json());
 app.use(cookieParser())
 app.use((req, res, next) => {
-	console.log('========== Входящий запрос в APP method, body, req.params ===========', req.method, req.body, req.params);
+	console.log('==========APP__24:req.method, req.body, req.params ===========', req.method, req.body, req.params);
+	console.log('==========APP__25:req.url===========', req.url);
 	next()
 })
 
@@ -115,6 +123,39 @@ app.get('/api/account/schedule/slots', auth, async (req, res) => {
 	try {
 		const slots = await getAvailableSlots(req.query.date)
 		res.status(200).json({error: null, slotsData: slots})
+	} catch (e) {
+		console.log(e.message, e.code)
+		res.status(500).json({error: 'Ошибка сервера'});
+	}
+})
+app.post('/api/services/add', auth, async (req, res) => {
+	try {
+		const newWork = await createWork(req.body)
+		res.send({error: null, workData: newWork})
+	} catch (e) {
+		console.log(e.message, e.code)
+		if (e.code === 11000) {
+			return res.status(409).json({
+				error: 'Такой вид работ уже существует',
+			})
+		}
+		res.status(500).json({error: 'Не удалось сохранить, ошибка сервера'});
+	}
+})
+app.get('/api/services', auth, async (req, res) => {
+	try {
+		const searchingWorkData = await getWork(req.query.search)
+		const groupsData = await getServiceGroup()
+		res.status(200).json({error: null, groups: req.query.search?searchingWorkData:groupsData })
+	} catch (e) {
+		console.log(e.message, e.code)
+		res.status(500).json({error: 'Ошибка сервера'});
+	}
+})
+app.get('/api/services/all_works', auth, async (req, res) => {
+	try {
+		const worksData = await getWork()
+		res.status(200).json({error: null, works: worksData})
 	} catch (e) {
 		console.log(e.message, e.code)
 		res.status(500).json({error: 'Ошибка сервера'});
