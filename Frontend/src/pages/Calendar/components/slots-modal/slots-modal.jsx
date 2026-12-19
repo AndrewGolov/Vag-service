@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { FiList } from 'react-icons/fi';
 import styled from 'styled-components';
 
-const SlotsModalContainer = ({ className, isOpen, onCancel, slotsData }) => {
+const SlotsModalContainer = ({ className, isOpen, onCancel, slotsData,selectedDate }) => {
 	const handleEscape = useCallback(
 		({ key }) => {
 			if (key === 'Escape') {
@@ -64,7 +64,7 @@ const SlotsModalContainer = ({ className, isOpen, onCancel, slotsData }) => {
 									{slotsData.map(({ startTime, endTime }) => (
 										<li key={`${startTime}-${endTime}`}>
 											<Link
-												to={`/account/appointment_form?startTime=${startTime}&endTime=${endTime}`}
+												to={`/account/appointment_form?date=${selectedDate}&startTime=${startTime}&endTime=${endTime}`}
 												className="slot-button"
 											>
 												<span className="slot-time">

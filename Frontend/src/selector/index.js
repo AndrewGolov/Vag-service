@@ -9,3 +9,6 @@ export * from './select-modal-text';
 export * from './select-schedule-slot-duration';
 export * from './select-schedule-work-time';
 export * from './select-schedule-exception-days';
+export * from './select-selected-works-id'
+export * from './select-total-cost'
+export * from './select-total-duration'

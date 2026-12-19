@@ -1,7 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useForm } from 'react-hook-form';
-import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router';
+import { useSelector } from 'react-redux';
 import { request } from '../../utils';
 import { selectIsLoading } from '../../selector';
 

@@ -16,7 +16,7 @@ async function getWork(reqWork) {
 		return getData;
 	}
 	return await WorksModel.find({
-		name: { $regex: reqWork, $options: 'i' }
+		name: {$regex: reqWork, $options: 'i'}
 	});
 }
 
@@ -28,9 +28,21 @@ async function deleteWork(filterData) {
 	await WorksModel.findOneAndDelete(filterData)
 }
 
+async function getTotalPriceDurationWorks(worksId) {
+	const getData = await WorksModel.find({_id: {$in: worksId}})
+	return getData.reduce(
+		(acc, work) => ({
+			totalCost: acc.totalCost + work.price,
+			totalDuration: acc.totalDuration + work.duration,
+		}),
+		{totalCost: 0, totalDuration: 0}
+	);
+}
+
 module.exports = {
 	createWork,
 	getWork,
 	updateWork,
 	deleteWork,
+	getTotalPriceDurationWorks
 }

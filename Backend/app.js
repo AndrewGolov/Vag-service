@@ -15,14 +15,13 @@ const {getSchedule} = require('./controllers/schedule');
 const {getAppointments} = require('./controllers/appointments');
 const {createScheduleException, getScheduleException} = require('./controllers/scheduleException');
 const {getAvailableSlots} = require('./services/slotsCreater')
-const {createWork, getWork, updateWork, deleteWork} = require('./controllers/works');
+const {createWork, getWork, updateWork, deleteWork, getTotalPriceDurationWorks} = require('./controllers/works');
 const {
 	createServiceGroup,
 	getServiceGroup,
 	updateServiceGroup,
 	deleteServiceGroup
 } = require('./controllers/serviceGroup');
-
 
 app.use(express.json());
 app.use(cookieParser())
@@ -119,10 +118,16 @@ app.get('/api/account/schedule', auth, async (req, res) => {
 		res.status(500).json({error: 'Ошибка сервера'});
 	}
 })
-app.get('/api/account/schedule/slots', auth, async (req, res) => {
+app.patch('/api/account/schedule/slots', auth, async (req, res) => {
 	try {
-		const slots = await getAvailableSlots(req.query.date)
-		res.status(200).json({error: null, slotsData: slots})
+		const {totalCost, totalDuration} = await getTotalPriceDurationWorks(req.body.services)
+		const slots = await getAvailableSlots(req.query.date, totalDuration)
+		res.status(200).json({
+			error: null,
+			slotsData: slots,
+			cost: totalCost,
+			duration: totalDuration
+		})
 	} catch (e) {
 		console.log(e.message, e.code)
 		res.status(500).json({error: 'Ошибка сервера'});
@@ -146,7 +151,7 @@ app.get('/api/services', auth, async (req, res) => {
 	try {
 		const searchingWorkData = await getWork(req.query.search)
 		const groupsData = await getServiceGroup()
-		res.status(200).json({error: null, groups: req.query.search?searchingWorkData:groupsData })
+		res.status(200).json({error: null, groups: req.query.search ? searchingWorkData : groupsData})
 	} catch (e) {
 		console.log(e.message, e.code)
 		res.status(500).json({error: 'Ошибка сервера'});

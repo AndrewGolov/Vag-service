@@ -11,7 +11,9 @@ import {
 	AddWork,
 	AppointmentFormPage,
 } from './pages';
+import { Basket } from './components';
 import { GarageLayout, CarForm } from './pages/garage/components';
+import {UserServicesStory} from './pages/Acc-page/components/user-services-story/user-services-story'
 
 export const router = createBrowserRouter([
 	{
@@ -34,6 +36,10 @@ export const router = createBrowserRouter([
 				element: <AccPage />,
 				children: [
 					{
+						index:true,
+						element: <UserServicesStory/>
+					},
+					{
 						path: 'services',
 						element: <ServicesPage />,
 					},
@@ -45,6 +51,7 @@ export const router = createBrowserRouter([
 						path: 'services/all_works',
 						element: <WorksListPage />,
 					},
+					{ path: 'basket', element: <Basket /> },
 					{
 						path: 'my-garage',
 						element: <Garage />,
@@ -63,10 +70,13 @@ export const router = createBrowserRouter([
 							},
 						],
 					},
-
 					{
 						path: 'appointment_form',
 						element: <AppointmentFormPage />,
+					},
+					{
+						path: 'appointment_form/choose_day',
+						element: <Calendar />,
 					},
 				],
 			},

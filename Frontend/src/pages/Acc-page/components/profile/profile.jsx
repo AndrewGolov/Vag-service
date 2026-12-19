@@ -1,8 +1,10 @@
 /* eslint-disable react-refresh/only-export-components */
 import { selectUser } from '../../../../selector';
 import { useSelector } from 'react-redux';
-
 import styled from 'styled-components';
+
+
+//TODO Сделать страницу пользователя
 
 const ProfileContainer = ({ className }) => {
 	const { login } = useSelector(selectUser);

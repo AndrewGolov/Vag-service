@@ -6,9 +6,14 @@ import '@fullcalendar/react/themes/forma/theme.css';
 import '@fullcalendar/react/themes/forma/palettes/red.css';
 import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { selectIsLoading, selectScheduleWorkTime, selectScheduleExceptionDays } from '../../selector';
-import { request } from '../../utils';
-import { setSchedule, setServerError } from '../../actions';
+import {
+	selectIsLoading,
+	selectScheduleWorkTime,
+	selectScheduleExceptionDays,
+	selectSelectedWorksId,
+} from '../../selector';
+import { request, printTime } from '../../utils';
+import { addTotalCost, addTotalDuration, setSchedule, setServerError } from '../../actions';
 import { WheelLoader } from '../../components';
 import { calendarPlugins, getDateKey, getDayClass } from './utils';
 import { useFetchData } from '../../hooks';
@@ -25,6 +30,7 @@ const CalendarContainer = ({ className }) => {
 	const isLoading = useSelector(selectIsLoading);
 	const workTimeData = useSelector(selectScheduleWorkTime);
 	const exceptionDays = useSelector(selectScheduleExceptionDays);
+	const selectedServicesId = useSelector(selectSelectedWorksId);
 
 	const handleDateClick = useCallback(({ date, dateStr }) => {
 		const dateKey = getDateKey(date);
@@ -36,18 +42,19 @@ const CalendarContainer = ({ className }) => {
 		setSelectedDate(dateStr);
 	}, []);
 
-	const getSchedule = useCallback(({scheduleData}) => dispatch(setSchedule(scheduleData)), [dispatch]);
+	const getSchedule = useCallback(({ scheduleData }) => dispatch(setSchedule(scheduleData)), [dispatch]);
 
 	useEffect(() => {
 		if (!selectedDate) return;
 		// eslint-disable-next-line react-hooks/set-state-in-effect
 		setIsLoadingSlots(true);
-		request(`/api/account/schedule/slots?date=${selectedDate}`)
-			.then(({ error, slotsData }) => {
+		request(`/api/account/schedule/slots?date=${selectedDate}`, 'PATCH', { services: selectedServicesId })
+			.then(({ error, slotsData, cost, duration }) => {
 				if (error) {
 					throw new Error(error);
 				}
-
+				dispatch(addTotalCost(cost));
+				dispatch(addTotalDuration(printTime(duration)));
 				setSlotsData(slotsData);
 				setSlotsModalIsOpen(true);
 			})
@@ -56,7 +63,7 @@ const CalendarContainer = ({ className }) => {
 				dispatch(setServerError('Ошибка сервера, повторите попытку позже'));
 			})
 			.finally(() => setIsLoadingSlots(false));
-	}, [selectedDate, dispatch]);
+	}, [selectedDate, dispatch, selectedServicesId]);
 
 	useFetchData({
 		url: '/api/account/schedule',

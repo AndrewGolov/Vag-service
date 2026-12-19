@@ -12,3 +12,8 @@ export * from './delete-car';
 export * from './open-modal';
 export * from './close-modal';
 export * from './set-schedule';
+export * from './basket-actions/add-service'
+export * from './basket-actions/delete-service'
+export * from './basket-actions/add-total-cost'
+export * from './basket-actions/add-total-duration'
+export * from './basket-actions/clear-total-cost-duration'
