@@ -12,7 +12,7 @@ const GroupCardContainer = ({ className, group }) => {
             </div>
 
             <div className="card-info">
-                <span className="card-label">КАТЕГОРИЯ РАБОТ</span>
+                <span className="card-label">КОМПЛЕКС РАБОТ</span>
                 <h2>{group.name}</h2>
             </div>
 

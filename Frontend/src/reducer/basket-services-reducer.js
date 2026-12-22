@@ -1,10 +1,9 @@
 import { ACTION_TYPE } from '../actions';
-//TODO перенести данный редюсер в acc-reducer
-const initialBasketState = {
-	selectedWorksId: JSON.parse(localStorage.getItem('basketsServices') || '[]') ,
-	totalCost:0, 
-	totalDuration:''
 
+const initialBasketState = {
+	selectedWorksId: [],
+	totalCost: 0,
+	totalDuration: '',
 };
 
 export const basketServicesReducer = (state = initialBasketState, { type, payload }) => {
@@ -15,6 +14,15 @@ export const basketServicesReducer = (state = initialBasketState, { type, payloa
 				selectedWorksId: [...state.selectedWorksId, payload],
 			};
 		}
+		case ACTION_TYPE.LOAD_USER_BASKET: {
+			return {
+				...state,
+				selectedWorksId: payload,
+			};
+		}
+		case ACTION_TYPE.CLEAR_BASKET: {
+			return initialBasketState;
+		}
 		case ACTION_TYPE.DELETE_SERVICE_FROM_BASKET: {
 			return {
 				...state,
@@ -24,20 +32,20 @@ export const basketServicesReducer = (state = initialBasketState, { type, payloa
 		case ACTION_TYPE.ADD_TOTAL_COST_TO_BASKET: {
 			return {
 				...state,
-				totalCost: payload
+				totalCost: payload,
 			};
 		}
 		case ACTION_TYPE.ADD_TOTAL_DURATION_TO_BASKET: {
 			return {
 				...state,
-				totalDuration: payload
+				totalDuration: payload,
 			};
 		}
 		case ACTION_TYPE.CLEAR_TOTAL_COST_DURATION: {
 			return {
 				...state,
-				totalCost:state.totalCost,
-				totalDuration: state.totalDuration
+				totalCost: 0,
+				totalDuration: 0,
 			};
 		}
 

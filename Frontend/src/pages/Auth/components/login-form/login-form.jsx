@@ -3,8 +3,8 @@ import { Link } from 'react-router';
 import { useDispatch } from 'react-redux';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { request } from '../../../../utils';
-import { setUser } from '../../../../actions';
+import { request, getUserBasket } from '../../../../utils';
+import { loadUserBasket, setUser } from '../../../../actions';
 import { useForm } from 'react-hook-form';
 import { authFormSchema } from '../utils/auth-form-schema';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -14,6 +14,7 @@ import styled from 'styled-components';
 const LoginFormContainer = ({ className }) => {
 	const dispatch = useDispatch();
 	const navigate = useNavigate();
+	
 	const [serverError, setServerError] = useState(null);
 	const {
 		register,
@@ -40,6 +41,8 @@ const LoginFormContainer = ({ className }) => {
 					setServerError(error);
 					return;
 				}
+				const userBasket = getUserBasket(user.id)
+				dispatch(loadUserBasket(userBasket))
 				dispatch(setUser(user));
 				navigate('/account');
 				reset();

@@ -6,7 +6,7 @@ import { IoExitOutline } from 'react-icons/io5';
 import { useSelector, useDispatch } from 'react-redux';
 import { selectUser } from '../../selector';
 import { request } from '../../utils';
-import { logout } from '../../actions';
+import { clearBasket, logout } from '../../actions';
 
 import styled from 'styled-components';
 
@@ -20,6 +20,7 @@ const AuthButtonContainer = ({ className }) => {
 				return;
 			}
 			dispatch(logout());
+			dispatch(clearBasket())
 			navigate('/');
 		});
 	};

@@ -9,11 +9,13 @@ import {
 	WorksListPage,
 	ServicesPage,
 	AddWork,
+	AddComplex,
 	AppointmentFormPage,
+	Profile,
 } from './pages';
 import { Basket } from './components';
 import { GarageLayout, CarForm } from './pages/garage/components';
-import {UserServicesStory} from './pages/Acc-page/components/user-services-story/user-services-story'
+import { UserServicesStory } from './pages/Acc-page/components/user-services-story/user-services-story';
 
 export const router = createBrowserRouter([
 	{
@@ -36,9 +38,14 @@ export const router = createBrowserRouter([
 				element: <AccPage />,
 				children: [
 					{
-						index:true,
-						element: <UserServicesStory/>
+						index: true,
+						element: <UserServicesStory />,
 					},
+					{
+						path: '/account/profile',
+						element: <Profile />,
+					},
+
 					{
 						path: 'services',
 						element: <ServicesPage />,
@@ -46,6 +53,10 @@ export const router = createBrowserRouter([
 					{
 						path: 'services/add',
 						element: <AddWork />,
+					},
+					{
+						path: 'services/add_complex',
+						element: <AddComplex />,
 					},
 					{
 						path: 'services/all_works',

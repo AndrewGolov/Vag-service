@@ -1,43 +1,30 @@
-
 /* eslint-disable react-refresh/only-export-components */
 
 import { useEffect, useState } from 'react';
-import { useSearchParams, Link } from 'react-router';
+import { useSearchParams, Link, useNavigate } from 'react-router';
 import { useDispatch, useSelector } from 'react-redux';
-import {
-	FiCreditCard,
-	FiClock,
-	FiCalendar,
-	FiArrowLeft,
-} from 'react-icons/fi';
+
 import { WheelLoader } from '../../components';
-import { AppointmentServicesList } from './components';
-import {
-	selectAccCars,
-	selectIsLoading,
-	selectTotalCost,
-	selectTotalDuration,
-	selectSelectedWorksId,
-} from '../../selector';
-import { setCars, setServerError, setLoaded, setLoading } from '../../actions';
-import { mapSelectOptionsCar, selectStyles } from './utils';
+import { AppointmentServicesList, AppointmentInfo, SelectCarSection, FormFooter } from './components';
+
+import { selectIsLoading, selectSelectedWorksId } from '../../selector';
+
+import { setCars, setServerError, setLoaded, setLoading, clearBasket } from '../../actions';
+
 import { request } from '../../utils';
-import Select from 'react-select';
 import styled from 'styled-components';
 
 const AppointmentFormPageContainer = ({ className }) => {
 	const [servicesData, setServicesData] = useState([]);
 	const [selectedCar, setSelectedCar] = useState(null);
+	const [isLocalLoading, setIsLocalLoading] = useState(false);
+
 	const [searchParams] = useSearchParams();
 	const dispatch = useDispatch();
+	const navigate = useNavigate();
 
-	const cars = useSelector(selectAccCars);
 	const isLoading = useSelector(selectIsLoading);
-	const totalCost = useSelector(selectTotalCost);
-	const totalDuration = useSelector(selectTotalDuration);
 	const selectedServicesId = useSelector(selectSelectedWorksId);
-
-	const optionsCars = mapSelectOptionsCar(cars);
 
 	const appointmentTime = {
 		date: searchParams.get('date'),
@@ -45,22 +32,48 @@ const AppointmentFormPageContainer = ({ className }) => {
 		endTime: searchParams.get('endTime'),
 	};
 
-	const hasAppointmentTime =
-		appointmentTime.date &&
-		appointmentTime.startTime &&
-		appointmentTime.endTime;
+	const hasSelectedServices = selectedServicesId.length > 0;
 
-	const selectedServicesData = servicesData.filter(({ _id }) =>
-		selectedServicesId.includes(_id)
+	const hasSelectedAppointmentDate = Boolean(
+		appointmentTime.date && appointmentTime.startTime && appointmentTime.endTime,
 	);
+
+	const hasSelectedCar = Boolean(selectedCar);
+
+	const isAppointmentSelectedData = hasSelectedServices && hasSelectedCar && hasSelectedAppointmentDate;
+
+	const selectedServicesData = servicesData.filter(({ _id }) => selectedServicesId.includes(_id));
+
+	const onSubmitAppointment = () => {
+		if (!isAppointmentSelectedData || isLocalLoading) return;
+		setIsLocalLoading(true);
+
+		const appointmentData = {
+			date: appointmentTime,
+			services: selectedServicesId,
+			car: selectedCar.id,
+		};
+		request('/api/account/appointment_form/create_appointment', 'POST', appointmentData)
+			.then(({ error, res }) => {
+				if (error) {
+					dispatch(setServerError(error));
+					return;
+				}
+				dispatch(clearBasket());
+				alert(`Запись создана ${res?.date} время c ${res?.startTime} до ${res?.endTime}`);
+				navigate('/account');
+			})
+			.catch((e) => {
+				console.error(e);
+				dispatch(setServerError(e));
+			})
+			.finally(() => setIsLocalLoading(false));
+	};
 
 	useEffect(() => {
 		dispatch(setLoading());
 
-		Promise.all([
-			request('/api/account/my-garage'),
-			request('/api/services/all_works'),
-		])
+		Promise.all([request('/api/account/my-garage'), request('/api/services/all_works')])
 			.then(([carsResponse, worksResponse]) => {
 				if (carsResponse.error) {
 					dispatch(setServerError(carsResponse.error));
@@ -97,131 +110,42 @@ const AppointmentFormPageContainer = ({ className }) => {
 
 				<div className="form-card">
 					{/* Выбор автомобиля */}
-					<div className="section-heading">
-						<div>
-							<h2>Автомобиль</h2>
-							<p>Выберите автомобиль из вашего гаража</p>
-						</div>
-					</div>
-
-					<div className="field">
-						<label htmlFor="appointment-car">Ваш автомобиль</label>
-
-						<Select
-							inputId="appointment-car"
-							options={optionsCars}
-							value={selectedCar}
-							onChange={setSelectedCar}
-							placeholder="Выберите автомобиль"
-							noOptionsMessage={() => 'В гараже пока нет автомобилей'}
-							styles={selectStyles}
-							isSearchable
-						/>
-					</div>
+					<SelectCarSection value={selectedCar} onChange={setSelectedCar} />
 
 					<div className="section-divider" />
 
 					{/* Выбранные работы */}
-					<div className="section-heading">
-						<div>
-							<h2>Выбранные работы</h2>
-							<p>Состав услуг для обслуживания автомобиля</p>
-						</div>
-					</div>
-
 					<AppointmentServicesList servicesData={selectedServicesData} />
 
 					{/* Информация о записи */}
-					<div className="appointment-summary">
-						<div className="summary-item">
-							<div className="summary-icon">
-								<FiCreditCard />
-							</div>
-
-							<div className="summary-content">
-								<span className="summary-label">ОБЩАЯ СУММА</span>
-								<strong className="summary-value">
-									{totalCost.toLocaleString('ru-RU')} <small>₽</small>
-								</strong>
-							</div>
+					{isAppointmentSelectedData && (
+						<div className="appointment-info-animation">
+							<AppointmentInfo appointmentTime={appointmentTime} />
 						</div>
-
-						<div className="summary-item">
-							<div className="summary-icon">
-								<FiClock />
-							</div>
-
-							<div className="summary-content">
-								<span className="summary-label">ДЛИТЕЛЬНОСТЬ</span>
-								<strong className="summary-value">
-									{totalDuration} <small>мин.</small>
-								</strong>
-							</div>
-						</div>
-
-						{hasAppointmentTime && (
-							<>
-								<div className="summary-item">
-									<div className="summary-icon">
-										<FiCalendar />
-									</div>
-
-									<div className="summary-content">
-										<span className="summary-label">ДАТА ЗАПИСИ</span>
-										<strong className="summary-value">
-											{appointmentTime.date.split('-').reverse().join('.')}
-										</strong>
-									</div>
-								</div>
-
-								<div className="summary-item">
-									<div className="summary-icon">
-										<FiClock />
-									</div>
-
-									<div className="summary-content">
-										<span className="summary-label">ВРЕМЯ ЗАПИСИ</span>
-										<strong className="summary-value">
-											{appointmentTime.startTime} – {appointmentTime.endTime}
-										</strong>
-									</div>
-								</div>
-							</>
-						)}
-					</div>
+					)}
 
 					{/* Навигация и оформление */}
-					<div className="form-footer">
-						<div className="back-links">
-							<Link
-								to="/account/appointment_form/choose_day"
-								className="back-button"
-							>
-								<FiArrowLeft />
-								К выбору даты
-							</Link>
+					{isAppointmentSelectedData && (
+						<div className="form-footer-animation">
+							<FormFooter onSubmitAppointment={onSubmitAppointment} isLocalLoading={isLocalLoading} />
+						</div>
+					)}
 
-							<Link to="/account/services" className="back-button">
-								<FiArrowLeft />
-								Редактировать услуги
+					{/* Выбор даты и времени */}
+					{hasSelectedServices && !hasSelectedAppointmentDate && (
+						<div className="form-footer-animation">
+							<Link to="/account/appointment_form/choose_day" className="choose-date-link">
+								<span>Выбрать дату и время</span>
+								<span className="link-arrow">→</span>
 							</Link>
 						</div>
-
-						<button
-							type="button"
-							className="submit-button"
-							disabled={!selectedCar}
-							onClick={() => alert('Запись оформлена!')}
-						>
-							Разместить запись
-							<span>→</span>
-						</button>
-					</div>
+					)}
 				</div>
-
-				<p className="footer-note">
-					VAG FAN SERVICE <span>•</span> Сервис и обслуживание автомобилей VAG
-				</p>
+				{isLocalLoading && (
+				<div className="slots-loader-overlay">
+					<WheelLoader text="Резервирование времени..." />
+				</div>
+			)}
 			</section>
 		</main>
 	);
@@ -249,7 +173,6 @@ export const AppointmentFormPage = styled(AppointmentFormPageContainer)`
 	.form-wrapper {
 		position: relative;
 		z-index: 1;
-
 		max-width: 780px;
 		margin: 55px auto 30px;
 	}
@@ -282,12 +205,7 @@ export const AppointmentFormPage = styled(AppointmentFormPageContainer)`
 	.form-card {
 		padding: 30px;
 
-		background: linear-gradient(
-			145deg,
-			rgba(255, 255, 255, 0.075),
-			rgba(255, 255, 255, 0.025)
-		);
-
+		background: linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
 		border: 1px solid rgba(255, 255, 255, 0.11);
 		border-radius: 22px;
 
@@ -297,227 +215,107 @@ export const AppointmentFormPage = styled(AppointmentFormPageContainer)`
 		-webkit-backdrop-filter: blur(20px);
 	}
 
-	.section-heading {
-		display: flex;
-		align-items: center;
-		gap: 15px;
-		margin-bottom: 18px;
-
-		h2 {
-			margin: 0 0 5px;
-			font-size: 17px;
-			font-weight: 650;
-		}
-
-		p {
-			margin: 0;
-			color: #858791;
-			font-size: 12px;
-		}
-	}
-
 	.section-divider {
 		height: 1px;
 		margin: 26px 0;
 		background: rgba(255, 255, 255, 0.08);
 	}
 
-	.field {
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
-
-		label {
-			color: #c5c6cc;
-			font-size: 13px;
-			font-weight: 600;
-		}
-	}
-
-	/* Компактная сводка записи */
-	.appointment-summary {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 9px;
-		margin-top: 20px;
-	}
-
-	.summary-item {
-		display: flex;
-		align-items: center;
-		gap: 11px;
-		min-width: 0;
-		padding: 12px 14px;
-
-		background: linear-gradient(
-			135deg,
-			rgba(39, 41, 49, 0.8),
-			rgba(29, 31, 38, 0.9)
-		);
-
-		border: 1px solid rgba(255, 255, 255, 0.07);
-		border-radius: 12px;
-
-		transition: border-color 0.2s ease;
-
-		&:hover {
-			border-color: rgba(253, 184, 19, 0.25);
-		}
-	}
-
-	.summary-icon {
-		display: grid;
-		flex-shrink: 0;
-		place-items: center;
-
-		width: 34px;
-		height: 34px;
-
-		background: rgba(253, 184, 19, 0.09);
-		border-radius: 9px;
-
-		color: #fdb813;
-		font-size: 17px;
-	}
-
-	.summary-content {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-		min-width: 0;
-	}
-
-	.summary-label {
-		color: #92949e;
-		font-size: 8px;
-		font-weight: 700;
-		letter-spacing: 0.8px;
-	}
-
-	.summary-value {
-		color: #e8e9ed;
-		font-size: 17px;
-		font-weight: 700;
-		line-height: 1.25;
-		white-space: nowrap;
-
-		small {
-			margin-left: 2px;
-			color: #a7a9b0;
-			font-size: 11px;
-			font-weight: 500;
-		}
-	}
-
-	/* Навигация */
-	.form-footer {
+	/* Ссылка на выбор даты */
+	.choose-date-link {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 16px;
-		margin-top: 28px;
-	}
+		gap: 15px;
 
-	.back-links {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 9px;
-	}
+		width: fit-content;
+		min-width: 240px;
+		margin-top: 24px;
+		padding: 13px 18px;
 
-	.back-button {
-		display: inline-flex;
-		align-items: center;
-		gap: 7px;
-		padding: 9px 12px;
-
-		background: rgba(255, 255, 255, 0.035);
-		border: 1px solid rgba(255, 255, 255, 0.09);
-		border-radius: 9px;
-
-		color: #a4a5ad;
-		font-size: 11px;
-		font-weight: 600;
+		color: #fdb813;
+		font-size: 13px;
+		font-weight: 650;
 		text-decoration: none;
-		white-space: nowrap;
+
+		background: linear-gradient(135deg, rgba(253, 184, 19, 0.13), rgba(253, 184, 19, 0.045));
+
+		border: 1px solid rgba(253, 184, 19, 0.3);
+		border-radius: 11px;
+
+		box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
 
 		transition:
-			color 0.2s ease,
-			background 0.2s ease,
-			border-color 0.2s ease;
-
-		svg {
-			font-size: 13px;
-		}
+			background 0.25s ease,
+			border-color 0.25s ease,
+			transform 0.25s ease,
+			box-shadow 0.25s ease;
 
 		&:hover {
-			color: #fdb813;
-			background: rgba(253, 184, 19, 0.07);
-			border-color: rgba(253, 184, 19, 0.25);
+			background: rgba(253, 184, 19, 0.18);
+			border-color: rgba(253, 184, 19, 0.65);
+			transform: translateY(-2px);
+			box-shadow: 0 8px 22px rgba(253, 184, 19, 0.1);
+		}
+
+		&:active {
+			transform: scale(0.98);
 		}
 
 		&:focus-visible {
 			outline: 2px solid #fdb813;
-			outline-offset: 3px;
+			outline-offset: 4px;
+		}
+
+		.link-arrow {
+			font-size: 19px;
+			line-height: 1;
+			transition: transform 0.25s ease;
+		}
+
+		&:hover .link-arrow {
+			transform: translateX(4px);
 		}
 	}
 
-	.submit-button {
+	.appointment-info-animation,
+	.form-footer-animation {
+		animation: reveal-section 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	}
+
+	.form-footer-animation {
+		animation-delay: 0.1s;
+	}
+
+	@keyframes reveal-section {
+		from {
+			opacity: 0;
+			transform: translateY(12px);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.slots-loader-overlay {
+		position: absolute;
+		inset: 0;
+		z-index: 20;
+
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 18px;
 
-		min-height: 46px;
-		padding: 0 20px;
+		border-radius: inherit;
 
-		background: linear-gradient(135deg, #fdb813, #e99c00);
-		border: none;
-		border-radius: 11px;
+		background: rgba(25, 26, 32, 0.48);
 
-		color: #191a20;
-		font-size: 12px;
-		font-weight: 800;
+		backdrop-filter: blur(7px);
+		-webkit-backdrop-filter: blur(7px);
 
-		cursor: pointer;
-		box-shadow: 0 6px 22px rgba(253, 184, 19, 0.17);
-
-		transition:
-			transform 0.2s ease,
-			box-shadow 0.2s ease;
-
-		&:hover:not(:disabled) {
-			transform: translateY(-2px);
-			box-shadow: 0 9px 28px rgba(253, 184, 19, 0.28);
-		}
-
-		&:active:not(:disabled) {
-			transform: scale(0.98);
-		}
-
-		&:disabled {
-			background: linear-gradient(135deg, #55565d, #414249);
-			color: #92949e;
-			cursor: not-allowed;
-			box-shadow: none;
-			opacity: 0.65;
-		}
-
-		span {
-			font-size: 18px;
-		}
-	}
-
-	.footer-note {
-		margin-top: 24px;
-		color: #656771;
-		font-size: 10px;
-		text-align: center;
-		letter-spacing: 0.4px;
-
-		span {
-			padding: 0 5px;
-			color: #fdb813;
-		}
+		animation: loader-appearance 0.2s ease-out;
 	}
 
 	@media (max-width: 600px) {
@@ -532,39 +330,20 @@ export const AppointmentFormPage = styled(AppointmentFormPageContainer)`
 			border-radius: 17px;
 		}
 
-		.appointment-summary {
-			grid-template-columns: 1fr;
-			gap: 8px;
-		}
-
-		.summary-item {
-			padding: 11px 13px;
-		}
-
-		.form-footer {
-			align-items: stretch;
-			flex-direction: column-reverse;
-		}
-
-		.back-links {
-			flex-direction: column;
-		}
-
-		.back-button {
-			justify-content: center;
-			padding: 10px;
-		}
-
-		.submit-button {
+		.choose-date-link {
 			width: 100%;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		*,
-		*::before,
-		*::after {
-			transition: none !important;
+		.appointment-info-animation,
+		.form-footer-animation {
+			animation: none;
+		}
+
+		.choose-date-link,
+		.choose-date-link .link-arrow {
+			transition: none;
 		}
 	}
 `;

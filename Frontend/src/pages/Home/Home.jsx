@@ -32,7 +32,7 @@ const HomeContainer = ({ className }) => {
 								замен.
 							</p>
 
-							<button className="main-button">Оставить заявку</button>
+							{/* <button className="main-button">Оставить заявку</button> */}
 						</div>
 					</div>
 

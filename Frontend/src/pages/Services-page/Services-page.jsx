@@ -10,12 +10,12 @@ import { GroupCard, ServicesHeader, SearchSection, EmptyGroups, SearchResult } f
 import styled from 'styled-components';
 
 const ServicesPageContainer = ({ className }) => {
-	const [groups, setGroups] = useState([]);
+	const [complex, setComplex] = useState([]);
 	const [searchWork, setSearchWork] = useState('');
 	const isLoading = useSelector(selectIsLoading);
-
-	const getGroups = useCallback(({ groups }) => {
-		setGroups(groups || []);
+	
+	const getComplexes = useCallback(({ complex }) => {
+		setComplex(complex || []);
 	}, []);
 
 	const onSearchChange = ({ target }) => {
@@ -26,7 +26,7 @@ const ServicesPageContainer = ({ className }) => {
 
 	useFetchData({
 		url: requestDebounce ? `/api/services?search=${encodeURIComponent(requestDebounce)}` : '/api/services',
-		onSuccess: getGroups,
+		onSuccess: getComplexes,
 		errorMessage: 'Ошибка при загрузке списка услуг',
 	});
 
@@ -40,6 +40,11 @@ const ServicesPageContainer = ({ className }) => {
 					<Link to="/account/services/add" className="utility-link">
 						<FiPlus />
 						<span>Добавить услугу</span>
+						<FiArrowUpRight className="link-arrow" />
+					</Link>
+					<Link to="/account/services/add_complex" className="utility-link">
+						<FiPlus />
+						<span>Добавить комплекс работ</span>
 						<FiArrowUpRight className="link-arrow" />
 					</Link>
 				</div>
@@ -56,21 +61,23 @@ const ServicesPageContainer = ({ className }) => {
 					<div>
 						<span className="section-eyebrow">{requestDebounce ? 'РЕЗУЛЬТАТЫ ПОИСКА' : 'КАТАЛОГ'}</span>
 
-						<h2>{requestDebounce ? 'Найденные работы' : 'Категории обслуживания'}</h2>
+						<h2>{requestDebounce ? 'Найденные работы' : 'Комплексы работ'}</h2>
 					</div>
 				</div>
 
 				{isLoading ? (
-					<WheelLoader />
-				) : groups.length === 0 ? (
+					<div className="slots-loader-overlay">
+						<WheelLoader text="Выполняется поиск..." />
+					</div>
+				) : complex.length === 0 ? (
 					<EmptyGroups requestDebounce={requestDebounce} />
 				) : (
 					<div className={requestDebounce ? 'works-list' : 'services-grid'}>
-						{groups.map((item) =>
+						{complex.map((group) =>
 							requestDebounce ? (
-								<SearchResult item={item} key={item._id} />
+								<SearchResult item={group} key={group._id} />
 							) : (
-								<GroupCard key={item._id} group={item} />
+								<GroupCard key={group._id} group={group} />
 							),
 						)}
 					</div>
@@ -175,6 +182,25 @@ export const ServicesPage = styled(ServicesPageContainer)`
 		display: flex;
 		flex-direction: column;
 		gap: 10px;
+	}
+
+	.slots-loader-overlay {
+		position: absolute;
+		inset: 0;
+		z-index: 20;
+
+		display: flex;
+		align-items: center;
+		justify-content: center;
+
+		border-radius: inherit;
+
+		background: rgba(25, 26, 32, 0.48);
+
+		backdrop-filter: blur(7px);
+		-webkit-backdrop-filter: blur(7px);
+
+		animation: loader-appearance 0.2s ease-out;
 	}
 
 	@media (max-width: 700px) {
