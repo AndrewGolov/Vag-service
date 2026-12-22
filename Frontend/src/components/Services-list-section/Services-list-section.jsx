@@ -1,76 +1,60 @@
-
 /* eslint-disable react-refresh/only-export-components */
-import { useDispatch, useSelector } from 'react-redux';
+
 import { FiPlus, FiMinus } from 'react-icons/fi';
-import { calculationTotalPriceTime } from '../../utils';
-import { addService, deleteService } from '../../actions';
-import { selectSelectedWorksId } from '../../selector';
-import { FooterServicesList } from './components';
 import styled from 'styled-components';
 
-const ServicesListSectionContainer = ({ className, worksData, children }) => {
-	const dispatch = useDispatch();
-	const selectedServices = useSelector(selectSelectedWorksId);
-
+const ServicesListSectionContainer = ({
+	className,
+	worksData,
+	selectedIds = [],
+	onToggle,
+	children,
+}) => {
 	if (!Array.isArray(worksData)) return null;
 
-	const { totalCost, totalDuration } = calculationTotalPriceTime({
-		works: worksData,
-		selectedWorksId: selectedServices,
-	});
-
-	const onClickSelect = (id) => {
-		const isSelected = selectedServices.includes(id);
-		isSelected ? dispatch(deleteService(id)) : dispatch(addService(id));
-	};
-
 	return (
-		<>
-			<ul className={className}>
-				{worksData.length === 0 ? (
-					<li>{children}</li>
-				) : (
-					worksData.map(({ _id, name, duration, price }) => {
-						const isSelected = selectedServices.includes(_id);
+		<ul className={className}>
+			{worksData.length === 0 ? (
+				<li>{children}</li>
+			) : (
+				worksData.map(({ _id, name, duration, price }) => {
+					const isSelected = selectedIds.includes(_id);
 
-						return (
-							<li className={`work-item ${isSelected ? 'selected' : ''}`} key={_id}>
-								<button
-									type="button"
-									className="select-button"
-									onClick={() => onClickSelect(_id)}
-									aria-label={
-										isSelected
-											? `Убрать ${name} из списка`
-											: `Добавить ${name} в список`
-									}
-								>
-									{isSelected ? <FiMinus /> : <FiPlus />}
-								</button>
+					return (
+						<li
+							className={`work-item ${isSelected ? 'selected' : ''}`}
+							key={_id}
+						>
+							<button
+								type="button"
+								className="select-button"
+								onClick={() => onToggle(_id)}
+								aria-label={
+									isSelected
+										? `Убрать ${name} из списка`
+										: `Добавить ${name} в список`
+								}
+							>
+								{isSelected ? <FiMinus /> : <FiPlus />}
+							</button>
 
-								<div className="work-info">
-									<span className="card-label">РАБОТА</span>
-									<h3>{name}</h3>
-								</div>
+							<div className="work-info">
+								<span className="card-label">РАБОТА</span>
+								<h3>{name}</h3>
+							</div>
 
-								<div className="work-details">
-									<span className="duration">{duration} мин.</span>
-									<strong>{price} ₽</strong>
-								</div>
-							</li>
-						);
-					})
-				)}
-			</ul>
-
-			<FooterServicesList
-				selectedWorksId={selectedServices}
-				totalCost={totalCost}
-				totalDuration={totalDuration}
-			/>
-		</>
+							<div className="work-details">
+								<span className="duration">{duration} мин.</span>
+								<strong>{price} ₽</strong>
+							</div>
+						</li>
+					);
+				})
+			)}
+		</ul>
 	);
 };
+
 
 export const ServicesListSection = styled(ServicesListSectionContainer)`
 	display: flex;

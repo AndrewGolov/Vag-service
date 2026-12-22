@@ -6,6 +6,7 @@ import { useSelector } from 'react-redux';
 import { selectIsLoading } from '../../selector';
 import { useFetchData, useDebounce } from '../../hooks';
 import { WheelLoader } from '../../components';
+
 import { GroupCard, ServicesHeader, SearchSection, EmptyGroups, SearchResult } from './components';
 import styled from 'styled-components';
 
@@ -13,10 +14,12 @@ const ServicesPageContainer = ({ className }) => {
 	const [complex, setComplex] = useState([]);
 	const [searchWork, setSearchWork] = useState('');
 	const isLoading = useSelector(selectIsLoading);
-	
+
 	const getComplexes = useCallback(({ complex }) => {
 		setComplex(complex || []);
 	}, []);
+
+	
 
 	const onSearchChange = ({ target }) => {
 		setSearchWork(target.value);
@@ -54,6 +57,7 @@ const ServicesPageContainer = ({ className }) => {
 				clearSearchLabel={onClearSearchLabel}
 				onSearchChange={onSearchChange}
 				searchWork={searchWork}
+				
 			/>
 
 			<section className="services-section">

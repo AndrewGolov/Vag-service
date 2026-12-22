@@ -2,20 +2,30 @@
 import { useSelector } from 'react-redux';
 import { selectIsLoading } from '../../selector';
 import { useServicesData } from '../../hooks';
-import { WheelLoader, ServicesListSection } from '../../components';
+import { WheelLoader, ServicesListSection, FooterServicesList } from '../../components';
+import { useDispatch } from 'react-redux';
+import { deleteService, addService } from '../../actions';
+import { calculationTotalPriceTime } from '../../utils';
 import { FiList } from 'react-icons/fi';
 import { WorksListPageHeader } from './components';
 import styled from 'styled-components';
 
 const WorksListPageContainer = ({ className }) => {
-	const { works } = useServicesData();
+	const { works, addedServicesData } = useServicesData();
+	const dispatch = useDispatch();
 	const isLoading = useSelector(selectIsLoading);
+	const selectedIds = addedServicesData.map((service) => service._id);
+	const {totalCost, totalDuration} =calculationTotalPriceTime(addedServicesData)
+	const onToggleService = (id) => {
+		const isSelected = selectedIds.includes(id);
+		isSelected ? dispatch(deleteService(id)) : dispatch(addService(id));
+	};
 
 	if (isLoading) return <WheelLoader />;
 
 	return (
 		<main className={className}>
-			<WorksListPageHeader/>
+			<WorksListPageHeader />
 
 			<div className="list-heading">
 				<h2>Доступные работы</h2>
@@ -25,7 +35,7 @@ const WorksListPageContainer = ({ className }) => {
 			</div>
 
 			<section className="works-section">
-				<ServicesListSection worksData={works}>
+				<ServicesListSection worksData={works} onToggle={onToggleService} selectedIds={selectedIds}>
 					<span className="empty-icon">
 						<FiList />
 					</span>
@@ -33,6 +43,7 @@ const WorksListPageContainer = ({ className }) => {
 					<h3>Работы пока отсутствуют</h3>
 					<p>Список услуг пока не заполнен.</p>
 				</ServicesListSection>
+				<FooterServicesList selectedWorks={selectedIds} totalCost={totalCost} totalDuration={totalDuration} />
 			</section>
 		</main>
 	);

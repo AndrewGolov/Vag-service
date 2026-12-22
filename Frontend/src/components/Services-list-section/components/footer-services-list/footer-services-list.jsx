@@ -1,20 +1,14 @@
-
 /* eslint-disable react-refresh/only-export-components */
 import { FiArrowRight, FiClock, FiCreditCard } from 'react-icons/fi';
 import { Link } from 'react-router';
 import { printTime } from '../../../../utils';
 import styled from 'styled-components';
 
-const FooterServicesListContainer = ({
-	className,
-	totalCost,
-	totalDuration,
-	selectedWorksId,
-}) => {
+const FooterServicesListContainer = ({ className, totalCost = 0, totalDuration = 0, selectedWorks }) => {
 	return (
 		<footer className={className}>
 			<div className="selection-info">
-				<span className="selection-count">{selectedWorksId.length}</span>
+				<span className="selection-count">{selectedWorks.length}</span>
 
 				<div className="selection-description">
 					<strong>Выбрано работ</strong>
@@ -44,7 +38,7 @@ const FooterServicesListContainer = ({
 				</div>
 			</div>
 
-			{selectedWorksId.length > 0 ? (
+			{selectedWorks.length > 0 ? (
 				<Link to="/account/appointment_form/choose_day" className="add-works-button">
 					<span>Перейти к записи</span>
 					<FiArrowRight />
