@@ -1,13 +1,13 @@
 /* eslint-disable react-refresh/only-export-components */
 import { Link } from 'react-router';
 import { useState } from 'react';
-import { FiPlus, FiArrowUpRight, FiList } from 'react-icons/fi';
+import { FiPlus, FiArrowUpRight } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectIsLoading, selectSelectedWorksId } from '../../selector';
 import { useDebounce, useServicesData } from '../../hooks';
 import { WheelLoader, ServicesListSection } from '../../components';
 import { deleteService, addService } from '../../actions';
-import { ServicesHeader, SearchSection, EmptyGroups } from './components';
+import { ServicesHeader, EmptyGroups, ActionToolbar } from './components';
 import { FooterServicesList } from '../../components';
 import styled from 'styled-components';
 
@@ -55,21 +55,7 @@ const ServicesPageContainer = ({ className }) => {
 			</section>
 			{/* TODO PRIVATE CONTENT */}
 
-			<div className="catalog-toolbar">
-				<div className="search-wrapper">
-					<SearchSection
-						clearSearchLabel={onClearSearchLabel}
-						onSearchChange={onSearchChange}
-						searchWork={searchService}
-					/>
-				</div>
-
-				<Link to="/account/services/all_works" className="utility-link all-works-link">
-					<FiList />
-					<span>Все работы</span>
-					<FiArrowUpRight className="link-arrow" />
-				</Link>
-			</div>
+			<ActionToolbar onClearSearchLabel={onClearSearchLabel} onSearchChange={onSearchChange} searchService={searchService}/>
 
 			<section className="services-section">
 				<div className="section-heading">
@@ -104,13 +90,6 @@ const ServicesPageContainer = ({ className }) => {
 							{complexes.length > 0 && (
 								<div className="search-group complexes-group">
 									<h3>Комплексы работ</h3>
-
-									<div className="complexes-panel">
-										<div className="complexes-caption">
-											<span>ГОТОВЫЕ КОМПЛЕКСЫ ОБСЛУЖИВАНИЯ</span>
-											<p>Комплексные предложения VAG FAN SERVICE</p>
-										</div>
-
 										<div className="services-grid">
 											<ServicesListSection
 												worksData={complexes}
@@ -118,7 +97,6 @@ const ServicesPageContainer = ({ className }) => {
 												selectedIds={addedServicesId}
 											/>
 										</div>
-									</div>
 								</div>
 							)}
 						</div>
@@ -231,28 +209,13 @@ export const ServicesPage = styled(ServicesPageContainer)`
 		}
 	}
 
-	/* Поиск и переход ко всем работам */
+	
 
-	.catalog-toolbar {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 10px;
+	
 
-		width: 100%;
-		margin-bottom: 30px;
-	}
+	
 
-	.search-wrapper {
-		width: 100%;
-		min-width: 0;
-	}
-
-	.all-works-link {
-		align-self: flex-start;
-	}
-
-	/* Каталог */
+	
 
 	.services-section {
 		width: 100%;

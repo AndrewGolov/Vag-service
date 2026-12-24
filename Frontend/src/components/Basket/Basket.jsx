@@ -9,6 +9,7 @@ import { calculationTotalPriceTime } from '../../utils';
 import { deleteService } from '../../actions';
 import styled from 'styled-components';
 import { selectIsLoading } from '../../selector';
+import { WheelLoader } from '../Wheel-loader/Wheel-loader';
 
 const BasketContainer = ({ className }) => {
 	const dispatch = useDispatch()
@@ -16,11 +17,9 @@ const BasketContainer = ({ className }) => {
 	const { totalCost, totalDuration } = calculationTotalPriceTime(addedServicesData)
 	const selectedIds = addedServicesData.map((service) => service.id)
 	const onDeleteFromBasket = (id) => dispatch(deleteService(id))
-	/*
-	TODO настроить ожидание загрузки
 	const isLoading = useSelector(selectIsLoading)
-	console.log('isLoading---- ', isLoading)
-	*/
+	
+	if(isLoading) return <WheelLoader/>
 	return (
 		<main className={className}>
 			<header className="basket-header">
