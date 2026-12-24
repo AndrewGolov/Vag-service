@@ -1,30 +1,25 @@
 /* eslint-disable react-refresh/only-export-components */
-
 import { useEffect, useState } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router';
 import { useDispatch, useSelector } from 'react-redux';
-
 import { WheelLoader } from '../../components';
 import { AppointmentServicesList, AppointmentInfo, SelectCarSection, FormFooter } from './components';
-
 import { selectIsLoading, selectSelectedWorksId } from '../../selector';
-
 import { setCars, setServerError, setLoaded, setLoading, clearBasket } from '../../actions';
-
 import { request } from '../../utils';
+import { useServicesData } from '../../hooks';
 import styled from 'styled-components';
 
 const AppointmentFormPageContainer = ({ className }) => {
-	const [servicesData, setServicesData] = useState([]);
 	const [selectedCar, setSelectedCar] = useState(null);
 	const [isLocalLoading, setIsLocalLoading] = useState(false);
-
 	const [searchParams] = useSearchParams();
+
 	const dispatch = useDispatch();
 	const navigate = useNavigate();
-
 	const isLoading = useSelector(selectIsLoading);
 	const selectedServicesId = useSelector(selectSelectedWorksId);
+	const { addedServicesData, totalDuration, totalCost } = useServicesData();
 
 	const appointmentTime = {
 		date: searchParams.get('date'),
@@ -41,8 +36,6 @@ const AppointmentFormPageContainer = ({ className }) => {
 	const hasSelectedCar = Boolean(selectedCar);
 
 	const isAppointmentSelectedData = hasSelectedServices && hasSelectedCar && hasSelectedAppointmentDate;
-
-	const selectedServicesData = servicesData.filter(({ _id }) => selectedServicesId.includes(_id));
 
 	const onSubmitAppointment = () => {
 		if (!isAppointmentSelectedData || isLocalLoading) return;
@@ -72,21 +65,14 @@ const AppointmentFormPageContainer = ({ className }) => {
 
 	useEffect(() => {
 		dispatch(setLoading());
-
-		Promise.all([request('/api/account/my-garage'), request('/api/services/all_works')])
-			.then(([carsResponse, worksResponse]) => {
-				if (carsResponse.error) {
-					dispatch(setServerError(carsResponse.error));
+		request('/api/account/my-garage')
+			.then(({cars, error}) => {
+				if (error) {
+					dispatch(setServerError(error));
 					return;
 				}
-
-				if (worksResponse.error) {
-					dispatch(setServerError(worksResponse.error));
-					return;
-				}
-
-				setServicesData(worksResponse.works);
-				dispatch(setCars(carsResponse.cars));
+							
+				dispatch(setCars(cars));
 			})
 			.catch((e) => {
 				console.error(e);
@@ -115,12 +101,12 @@ const AppointmentFormPageContainer = ({ className }) => {
 					<div className="section-divider" />
 
 					{/* Выбранные работы */}
-					<AppointmentServicesList servicesData={selectedServicesData} />
+					<AppointmentServicesList servicesData={addedServicesData} />
 
 					{/* Информация о записи */}
 					{isAppointmentSelectedData && (
 						<div className="appointment-info-animation">
-							<AppointmentInfo appointmentTime={appointmentTime} />
+							<AppointmentInfo appointmentTime={appointmentTime} totalDuration={totalDuration} totalCost={totalCost} />
 						</div>
 					)}
 
@@ -142,10 +128,10 @@ const AppointmentFormPageContainer = ({ className }) => {
 					)}
 				</div>
 				{isLocalLoading && (
-				<div className="slots-loader-overlay">
-					<WheelLoader text="Резервирование времени..." />
-				</div>
-			)}
+					<div className="slots-loader-overlay">
+						<WheelLoader text="Резервирование времени..." />
+					</div>
+				)}
 			</section>
 		</main>
 	);

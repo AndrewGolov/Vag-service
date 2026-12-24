@@ -2,20 +2,25 @@
 import { Link } from 'react-router';
 import { FiShoppingCart, FiArrowRight, FiClipboard } from 'react-icons/fi';
 import { useServicesData } from '../../hooks';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { ServicesListSection } from '../Services-list-section/Services-list-section';
 import { FooterServicesList } from '../Services-list-section/components/footer-services-list/footer-services-list';
 import { calculationTotalPriceTime } from '../../utils';
 import { deleteService } from '../../actions';
 import styled from 'styled-components';
+import { selectIsLoading } from '../../selector';
 
 const BasketContainer = ({ className }) => {
 	const dispatch = useDispatch()
 	const { addedServicesData } = useServicesData();
 	const { totalCost, totalDuration } = calculationTotalPriceTime(addedServicesData)
-	const selectedIds = addedServicesData.map((service) => service._id)
+	const selectedIds = addedServicesData.map((service) => service.id)
 	const onDeleteFromBasket = (id) => dispatch(deleteService(id))
-
+	/*
+	TODO настроить ожидание загрузки
+	const isLoading = useSelector(selectIsLoading)
+	console.log('isLoading---- ', isLoading)
+	*/
 	return (
 		<main className={className}>
 			<header className="basket-header">

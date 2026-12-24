@@ -20,9 +20,10 @@ function filterAvailableSlots(slots, date) {
 }
 
 async function getAvailableSlots(date, totalDuration) {
-	const appointments = await getAppointments(date)
+	const appointments = await getAppointments(date) || []
+	const appointmentsDuration = appointments.map((appointment) => ({startTime: appointment.startTime, endTime: appointment.endTime}));
 	const searchingDay = new Date(date).getDay();
-	const {workTime, slotDuration, window} = await getSchedule()
+	const {workTime, slotDuration} = await getSchedule()
 	const scheduleExceptions = await getScheduleException()
 	const foundedDay = workTime.find((item) => item.day === searchingDay);
 	const hasException = scheduleExceptions.find((ex) => ex.date === date);
@@ -32,7 +33,7 @@ async function getAvailableSlots(date, totalDuration) {
 
 	if (!targetData) return []
 	return filterAvailableSlots(
-		slotsGenerator(targetData, slotDuration, totalDuration),
+		slotsGenerator(targetData, slotDuration, totalDuration,appointmentsDuration),
 		date
 	);
 }

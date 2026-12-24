@@ -1,6 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import {FiArrowUpRight, FiList, FiSearch, FiX } from 'react-icons/fi';
-import { Link } from 'react-router';
+import { FiSearch, FiX } from 'react-icons/fi';
 import styled from 'styled-components';
 
 const SearchSectionContainer = ({ className,searchWork,onSearchChange, clearSearchLabel }) => {
@@ -23,11 +22,7 @@ const SearchSectionContainer = ({ className,searchWork,onSearchChange, clearSear
 				)}
 			</div>
 
-			<Link to="/account/services/all_works" className="utility-link">
-				<FiList />
-				<span>Все работы</span>
-				<FiArrowUpRight className="link-arrow" />
-			</Link>
+			
 		</section>
 	);
 };
@@ -96,46 +91,4 @@ display: flex;
 			}
 		}
 	}
-
-    .utility-link {
-		display: inline-flex;
-		align-items: center;
-		gap: 9px;
-		padding: 9px 13px;
-		border: 1px solid rgba(253, 184, 19, 0.2);
-		border-radius: 10px;
-		background: rgba(253, 184, 19, 0.045);
-		color: #c9cbd1;
-		font-size: 12px;
-		font-weight: 600;
-		text-decoration: none;
-		transition: all 0.2s ease;
-
-		svg:first-child {
-			color: #fdb813;
-			font-size: 15px;
-		}
-
-		.link-arrow {
-			color: #858791;
-			transition: transform 0.2s ease;
-		}
-
-		&:hover {
-			border-color: rgba(253, 184, 19, 0.5);
-			background: rgba(253, 184, 19, 0.09);
-			color: #fff;
-
-			.link-arrow {
-				transform: translate(2px, -2px);
-				color: #fdb813;
-			}
-		}
-
-		&:focus-visible {
-			outline: 2px solid #fdb813;
-			outline-offset: 3px;
-		}
-	}
-
 `;

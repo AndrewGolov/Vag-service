@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 
 import { FiPlus, FiMinus } from 'react-icons/fi';
+import { printTime } from '../../utils';
 import styled from 'styled-components';
 
 const ServicesListSectionContainer = ({
@@ -17,18 +18,18 @@ const ServicesListSectionContainer = ({
 			{worksData.length === 0 ? (
 				<li>{children}</li>
 			) : (
-				worksData.map(({ _id, name, duration, price }) => {
-					const isSelected = selectedIds.includes(_id);
+				worksData.map(({ id, name, duration, price, category = 'РАБОТА' }) => {
+					const isSelected = selectedIds.includes(id);
 
 					return (
 						<li
 							className={`work-item ${isSelected ? 'selected' : ''}`}
-							key={_id}
+							key={id}
 						>
 							<button
 								type="button"
 								className="select-button"
-								onClick={() => onToggle(_id)}
+								onClick={() => onToggle(id)}
 								aria-label={
 									isSelected
 										? `Убрать ${name} из списка`
@@ -39,12 +40,12 @@ const ServicesListSectionContainer = ({
 							</button>
 
 							<div className="work-info">
-								<span className="card-label">РАБОТА</span>
+								<span className="card-label">{category}</span>
 								<h3>{name}</h3>
 							</div>
 
 							<div className="work-details">
-								<span className="duration">{duration} мин.</span>
+								<span className="duration">{printTime(duration)}</span>
 								<strong>{price} ₽</strong>
 							</div>
 						</li>

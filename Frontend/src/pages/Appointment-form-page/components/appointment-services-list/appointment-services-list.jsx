@@ -34,8 +34,8 @@ const AppointmentServicesListContainer = ({ className, servicesData }) => {
 						</div>
 					</li>
 				) : (
-					servicesData.map(({ _id, name, duration, price }) => (
-						<li className="work-item" key={_id}>
+					servicesData.map(({ id, name, duration, price }) => (
+						<li className="work-item" key={id}>
 							<div className="work-info">
 								<span className="card-label">ВЫБРАННАЯ РАБОТА</span>
 								<h3>{name}</h3>

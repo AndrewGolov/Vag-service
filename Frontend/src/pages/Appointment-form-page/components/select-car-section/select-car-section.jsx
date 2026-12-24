@@ -1,11 +1,10 @@
 
 /* eslint-disable react-refresh/only-export-components */
 import { useSelector } from 'react-redux';
-import Select from 'react-select';
-import styled from 'styled-components';
-
 import { selectAccCars } from '../../../../selector';
 import { selectStyles} from '../../utils';
+import Select from 'react-select';
+import styled from 'styled-components';
 
 const SelectCarSectionContainer = ({ className, value, onChange }) => {
 	const cars = useSelector(selectAccCars);

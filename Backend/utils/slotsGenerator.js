@@ -1,25 +1,27 @@
 const getTimeFromMinutes = require('./getTimeFromMinutes')
+const getTimeInMinutes = require('./getTimeInMinutes')
 
-module.exports = (oneDayData, slotDuration = 30, totalDuration = 60) => {
+module.exports = (oneDayData, slotDuration = 30, totalDuration = 60, appointmentsDuration) => {
 	const slots = [];
-
-	const startTimeHourMinute = oneDayData.startTime.split(':');
-	const endTimeHourMinute = oneDayData.endTime.split(':');
-
-	const startTimeInMinute = Number(startTimeHourMinute[0] * 60) + Number(startTimeHourMinute[1]);
-	const endTimeInMinute = Number(endTimeHourMinute[0] * 60) + Number(endTimeHourMinute[1]);
-
+	const oneDayDataInMinutes = getTimeInMinutes(oneDayData.startTime, oneDayData.endTime)
+	const appointmentInMinutes = appointmentsDuration.map((appData) => getTimeInMinutes(appData.startTime, appData.endTime))
 	const reservedDuration = Math.ceil(totalDuration / slotDuration) * slotDuration;
 
-	for (let i = startTimeInMinute; i < endTimeInMinute; i += slotDuration) {
-		if (i + reservedDuration > endTimeInMinute) break;
+	for (let i = oneDayDataInMinutes.startTimeInMinute; i < oneDayDataInMinutes.endTimeInMinute; i += slotDuration) {
+		const slotEndTime = i + reservedDuration;
+		if (slotEndTime > oneDayDataInMinutes.endTimeInMinute) break;
+		const hasConflict = appointmentInMinutes.some(
+			({ startTimeInMinute, endTimeInMinute }) =>
+				i < endTimeInMinute && slotEndTime > startTimeInMinute,
+		);
+
+		if (hasConflict) continue;
 
 		slots.push({
 			startTime: getTimeFromMinutes(i),
 			endTime: getTimeFromMinutes(i + reservedDuration),
 		});
 	}
-
 	return slots;
 }
 

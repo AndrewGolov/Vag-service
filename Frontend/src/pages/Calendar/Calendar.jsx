@@ -31,6 +31,7 @@ const CalendarContainer = ({ className }) => {
 	const workTimeData = useSelector(selectScheduleWorkTime);
 	const exceptionDays = useSelector(selectScheduleExceptionDays);
 	const selectedServicesId = useSelector(selectSelectedWorksId);
+	console.log('В календаре__выбранные ID---', selectedServicesId)
 
 	const handleDateClick = useCallback(({ date, dateStr }) => {
 		const dateKey = getDateKey(date);
@@ -50,6 +51,7 @@ const CalendarContainer = ({ className }) => {
 		setIsLoadingSlots(true);
 		request(`/api/account/schedule/slots?date=${selectedDate}`, 'PATCH', { services: selectedServicesId })
 			.then(({ error, slotsData, cost, duration }) => {
+				console.log({ error, slotsData, cost, duration })
 				if (error) {
 					throw new Error(error);
 				}

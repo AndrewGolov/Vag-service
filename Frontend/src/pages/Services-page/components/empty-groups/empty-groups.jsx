@@ -9,7 +9,7 @@ const EmptyGroupsContainer = ({ className, requestDebounce }) => {
 				<FiList />
 			</span>
 
-			<h3>{requestDebounce ? 'Работы не найдены' : 'Категории пока отсутствуют'}</h3>
+			<h3>{requestDebounce ? 'Работы или комплексы работ не найдены' : 'Категории пока отсутствуют'}</h3>
 
 			<p>{requestDebounce ? 'Попробуйте изменить поисковый запрос' : 'Добавьте первую категорию обслуживания'}</p>
 		</div>

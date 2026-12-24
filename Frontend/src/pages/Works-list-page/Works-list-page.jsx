@@ -12,10 +12,13 @@ import styled from 'styled-components';
 
 const WorksListPageContainer = ({ className }) => {
 	const { works, addedServicesData } = useServicesData();
+
 	const dispatch = useDispatch();
 	const isLoading = useSelector(selectIsLoading);
-	const selectedIds = addedServicesData.map((service) => service._id);
-	const {totalCost, totalDuration} =calculationTotalPriceTime(addedServicesData)
+	const selectedIds = addedServicesData.map((service) => service.id);
+
+	const { totalCost, totalDuration } = calculationTotalPriceTime(addedServicesData);
+
 	const onToggleService = (id) => {
 		const isSelected = selectedIds.includes(id);
 		isSelected ? dispatch(deleteService(id)) : dispatch(addService(id));

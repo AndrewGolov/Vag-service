@@ -17,7 +17,8 @@ const UserSchema = new Schema({
 		default: ROLES.CLIENT,
 	},
 
-	cars:[{type:Schema.Types.ObjectId, ref:'car'}]
+	cars:[{type:Schema.Types.ObjectId, ref:'car'}],
+	appointments:[{type:Schema.Types.ObjectId, ref:'appointment'}],
 },{timestamps:true})
 
 const User = model('User', UserSchema)

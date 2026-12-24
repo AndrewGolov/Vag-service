@@ -3,7 +3,7 @@ import { selectUser } from '../../selector';
 import { useSelector } from 'react-redux';
 import styled from 'styled-components';
 
-//TODO Сделать страницу пользователя
+//TODO Сделать страницу пользователя/ Редактирование, добавление, удаление. 
 
 const ProfileContainer = ({ className }) => {
 	const { login } = useSelector(selectUser);

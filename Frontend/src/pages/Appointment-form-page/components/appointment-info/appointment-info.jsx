@@ -1,13 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useSelector } from 'react-redux';
-import { selectTotalCost, selectTotalDuration } from '../../../../selector';
 import { FiCreditCard, FiClock, FiCalendar } from 'react-icons/fi';
+import { printTime } from '../../../../utils';
 import styled from 'styled-components';
 
-const AppointmentInfoContainer = ({ className, appointmentTime }) => {
-	const totalCost = useSelector(selectTotalCost);
-	const totalDuration = useSelector(selectTotalDuration);
-
+const AppointmentInfoContainer = ({ className, appointmentTime, totalCost ='', totalDuration ='' }) => {
 	return (
 		<div className={className}>
 			<>
@@ -32,7 +28,7 @@ const AppointmentInfoContainer = ({ className, appointmentTime }) => {
 					<div className="summary-content">
 						<span className="summary-label">ДЛИТЕЛЬНОСТЬ</span>
 						<strong className="summary-value">
-							{totalDuration} <small>мин.</small>
+							{printTime(totalDuration)} 
 						</strong>
 					</div>
 				</div>

@@ -8,28 +8,32 @@ const cookieParser = require("cookie-parser");
 const auth = require('./middleware/authenticated')
 const mapUser = require('./helpers/mapUser.js');
 const mapCars = require('./helpers/mapCars.js');
+const mapWorks = require('./helpers/mapWorks.js');
+const mapServiceComplex = require('./helpers/mapServiceComplex.js');
 const mapSchedule = require('./helpers/mapSchedule.js');
 const {register, login} = require('./controllers/user.js')
 const {createCar, getCars, editCar, deleteCar} = require("./controllers/car");
 const {getSchedule} = require('./controllers/schedule');
-const {getAppointments} = require('./controllers/appointments');
-const {createScheduleException, getScheduleException} = require('./controllers/scheduleException');
+const {createAppointments} = require('./controllers/appointments');
+const {getScheduleException} = require('./controllers/scheduleException');
 const {getAvailableSlots} = require('./services/slotsCreater')
-const {createWork, getWork, updateWork, deleteWork, getTotalPriceDurationWorks} = require('./controllers/works');
+const getTotalPriceDuration = require('./services/getTotalPriceDuration');
+const {createWork, getWork} = require('./controllers/works');
 const {
-	createServiceGroup,
-	getServiceGroup,
-	updateServiceGroup,
-	deleteServiceGroup
-} = require('./controllers/serviceGroup');
+	createServiceComplex,
+	getServiceComplex,
+} = require('./controllers/serviceComplex');
 
 app.use(express.json());
 app.use(cookieParser())
+/*
 app.use((req, res, next) => {
 	console.log('==========APP__24:req.method, req.body, req.params ===========', req.method, req.body, req.params);
 	console.log('==========APP__25:req.url===========', req.url);
 	next()
 })
+
+ */
 
 app.post("/api/register", async (req, res) => {
 	try {
@@ -120,13 +124,28 @@ app.get('/api/account/schedule', auth, async (req, res) => {
 })
 app.patch('/api/account/schedule/slots', auth, async (req, res) => {
 	try {
-		const {totalCost, totalDuration} = await getTotalPriceDurationWorks(req.body.services)
+		const {totalCost, totalDuration} = await getTotalPriceDuration(req.body.services)
 		const slots = await getAvailableSlots(req.query.date, totalDuration)
 		res.status(200).json({
 			error: null,
 			slotsData: slots,
 			cost: totalCost,
 			duration: totalDuration
+		})
+	} catch (e) {
+		console.log(e.message, e.code)
+		res.status(500).json({error: 'Ошибка сервера'});
+	}
+})
+app.post('/api/account/appointment_form/create_appointment', auth, async (req, res) => {
+	try {
+		const createdAppointmentData = await createAppointments(req.user.id, {
+			car: req.body.car, ...req.body.date,
+			services: req.body.services
+		})
+		res.status(200).json({
+			error: null,
+			res: createdAppointmentData
 		})
 	} catch (e) {
 		console.log(e.message, e.code)
@@ -147,20 +166,37 @@ app.post('/api/services/add', auth, async (req, res) => {
 		res.status(500).json({error: 'Не удалось сохранить, ошибка сервера'});
 	}
 })
-app.get('/api/services', auth, async (req, res) => {
+app.post('/api/services/add_complex', auth, async (req, res) => {
 	try {
-		const searchingWorkData = await getWork(req.query.search)
-		const groupsData = await getServiceGroup()
-		res.status(200).json({error: null, groups: req.query.search ? searchingWorkData : groupsData})
+		const newComplex = await createServiceComplex(req.body)
+		res.send({error: null, complexData: newComplex})
 	} catch (e) {
 		console.log(e.message, e.code)
-		res.status(500).json({error: 'Ошибка сервера'});
+		if (e.code === 11000) {
+			return res.status(409).json({
+				error: 'Такой комплекс работ уже существует',
+			})
+		}
+		res.status(500).json({error: 'Не удалось сохранить, ошибка сервера'});
 	}
 })
-app.get('/api/services/all_works', auth, async (req, res) => {
+app.get('/api/services', auth, async (req, res) => {
 	try {
-		const worksData = await getWork()
-		res.status(200).json({error: null, works: worksData})
+		const searchValue = req.query.search?.trim()
+		if (!searchValue) {
+			const servicesData = await getServiceComplex()
+			const worksData = await getWork()
+			return res.status(200).json({
+				error: null,
+				work: mapWorks(worksData),
+				complex: mapServiceComplex(servicesData)
+			})
+		}
+		const [works, complexes] = await Promise.all([
+			getWork(req.query.search),
+			getServiceComplex(req.query.search)
+		])
+		return res.status(200).json({error: null, work: mapWorks(works), complex: mapServiceComplex(complexes)})
 	} catch (e) {
 		console.log(e.message, e.code)
 		res.status(500).json({error: 'Ошибка сервера'});
