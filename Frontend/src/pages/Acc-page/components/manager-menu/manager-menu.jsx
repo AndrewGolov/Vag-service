@@ -20,7 +20,6 @@ const ManagerMenuContainer = ({ className }) => {
 	);
 };
 
-
 export const ManagerMenu = styled(ManagerMenuContainer)`
 	ul {
 		display: flex;

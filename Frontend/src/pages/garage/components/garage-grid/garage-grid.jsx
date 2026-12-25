@@ -16,7 +16,7 @@ const GarageGridContainer = ({ className, carsData = [] }) => {
 				onConfirm: () => {
 					dispatch(closeModal());
 					dispatch(setLoading());
-					request(`/api/my-garage/${id}`, 'DELETE')
+					request(`/api/account/my-garage/${id}`, 'DELETE')
 						.then(({ error }) => {
 							if (error) {
 								throw new Error(error);

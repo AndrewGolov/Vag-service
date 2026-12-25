@@ -7,10 +7,10 @@ const initialManagerDataState = {
 
 export const managerDataReducer = (state = initialManagerDataState, { type, payload }) => {
 	switch (type) {
-		case MANAGER_ACTIONS_TYPE.SET_APPOINTMENTS_DATA {
+		case MANAGER_ACTIONS_TYPE.SET_APPOINTMENTS_DATA: {
 			return {
 				...state,
-				appointmentsData:payload,
+				appointmentsData: payload,
 			};
 		}
 

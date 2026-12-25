@@ -48,7 +48,7 @@ const CalendarContainer = ({ className }) => {
 		if (!selectedDate) return;
 		// eslint-disable-next-line react-hooks/set-state-in-effect
 		setIsLoadingSlots(true);
-		request(`/api/account/schedule/slots?date=${selectedDate}`, 'PATCH', { services: selectedServicesId })
+		request(`/api/account/schedule/slots?date=${selectedDate}`, 'POST', { services: selectedServicesId })
 			.then(({ error, slotsData, cost, duration }) => {
 				if (error) {
 					throw new Error(error);

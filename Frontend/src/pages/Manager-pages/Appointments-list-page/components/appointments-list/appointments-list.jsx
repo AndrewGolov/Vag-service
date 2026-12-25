@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import styled from 'styled-components';
 
-const AppointmentsListContainer = ({ className, listData }) => {
+const AppointmentsListContainer = ({ className, listData = [] }) => {
 	return (
 		<ul className={className}>
 			{listData.length === 0 ? (

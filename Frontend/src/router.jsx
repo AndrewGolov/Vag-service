@@ -12,11 +12,13 @@ import {
 	AddComplex,
 	AppointmentFormPage,
 	Profile,
-	ErrorPage
+	ErrorPage,
+	ManagerPage,
 } from './pages';
 import { Basket } from './components';
 import { GarageLayout, CarForm } from './pages/garage/components';
 import { UserServicesStory } from './pages/Acc-page/components/user-services-story/user-services-story';
+import { AppointmentsList } from './pages/Manager-pages/Appointments-list-page/components';
 
 export const router = createBrowserRouter([
 	{
@@ -43,7 +45,7 @@ export const router = createBrowserRouter([
 						element: <UserServicesStory />,
 					},
 					{
-						path: '/account/profile',
+						path: 'profile',
 						element: <Profile />,
 					},
 
@@ -91,14 +93,20 @@ export const router = createBrowserRouter([
 						element: <Calendar />,
 					},
 					{
-						path: 'manager/client_appointments',
-						element: <Calendar />,
+						path: 'manager',
+						element: <ManagerPage />,
+						children: [
+							{
+								path: 'client_appointments',
+								element: <AppointmentsList />,
+							},
+						],
 					},
 				],
 			},
 			{
 				path: '*',
-				element: <ErrorPage errorMessage='Такая страница не найдена!'/>,
+				element: <ErrorPage errorMessage="Такая страница не найдена!" />,
 			},
 		],
 	},
