@@ -8,3 +8,4 @@ export * from './Modal/Modal.jsx';
 export * from './Basket/Basket.jsx'
 export * from './Services-list-section/Services-list-section.jsx'
 export * from './Services-list-section/components/footer-services-list/footer-services-list.jsx'
+export * from './Limited-access/Limited-access.jsx'

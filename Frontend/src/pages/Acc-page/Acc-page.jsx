@@ -4,8 +4,9 @@ import { useSelector } from 'react-redux';
 import { Link, Outlet } from 'react-router';
 import { FiShoppingCart } from 'react-icons/fi';
 import { selectSelectedWorksId, selectServerError, selectUser } from '../../selector';
-import { NavigationMenu } from './components';
-import { AuthButton, ErrorModal, LogoLink, Modal, UserBar } from '../../components';
+import { NavigationMenu, ManagerMenu } from './components';
+import { AuthButton, ErrorModal, LimitedAccess, LogoLink, Modal, UserBar } from '../../components';
+import { ROLE } from '../../constants';
 import styled from 'styled-components';
 
 const AccPageContainer = ({ className }) => {
@@ -20,39 +21,43 @@ const AccPageContainer = ({ className }) => {
 
 	return (
 		<div className={className}>
-			<aside className="aside-panel">
-				<header className="header">
-					<LogoLink url="/account" />
-				</header>
+			<LimitedAccess accessRoles={[ROLE.ADMIN, ROLE.CLIENT, ROLE.MANAGER]} showError={true}>
+				<aside className="aside-panel">
+					<header className="header">
+						<LogoLink url="/account" />
+					</header>
+					<LimitedAccess accessRoles={[ROLE.ADMIN, ROLE.MANAGER]}>
+						<ManagerMenu />
+					</LimitedAccess>
+					<NavigationMenu />
 
-				<NavigationMenu />
+					<Link to="/account/basket" className="basket-link">
+						<span className="basket-icon">
+							<FiShoppingCart />
+						</span>
 
-				<Link to="/account/basket" className="basket-link">
-					<span className="basket-icon">
-						<FiShoppingCart />
-					</span>
+						<span className="basket-label">Корзина</span>
 
-					<span className="basket-label">Корзина</span>
+						<span className="basket-count">{basket.length}</span>
+					</Link>
 
-					<span className="basket-count">{basket.length}</span>
-				</Link>
+					<div className="user-bar">
+						<UserBar />
+					</div>
 
-				<div className="user-bar">
-					<UserBar />
-				</div>
+					<footer className="sidebar-footer">
+						<AuthButton />
+						<span className="footer-caption">VAG FAN SERVICE</span>
+					</footer>
+				</aside>
 
-				<footer className="sidebar-footer">
-					<AuthButton />
-					<span className="footer-caption">VAG FAN SERVICE</span>
-				</footer>
-			</aside>
+				<main className="main-wrapper">
+					<Outlet />
+				</main>
 
-			<main className="main-wrapper">
-				<Outlet />
-			</main>
-
-			<Modal />
-			{serverError && <ErrorModal />}
+				<Modal />
+				{serverError && <ErrorModal />}
+			</LimitedAccess>
 		</div>
 	);
 };

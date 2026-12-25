@@ -12,6 +12,7 @@ import {
 	AddComplex,
 	AppointmentFormPage,
 	Profile,
+	ErrorPage
 } from './pages';
 import { Basket } from './components';
 import { GarageLayout, CarForm } from './pages/garage/components';
@@ -89,11 +90,15 @@ export const router = createBrowserRouter([
 						path: 'appointment_form/choose_day',
 						element: <Calendar />,
 					},
+					{
+						path: 'manager/client_appointments',
+						element: <Calendar />,
+					},
 				],
 			},
 			{
 				path: '*',
-				element: <div>404 Page Not Found</div>,
+				element: <ErrorPage errorMessage='Такая страница не найдена!'/>,
 			},
 		],
 	},

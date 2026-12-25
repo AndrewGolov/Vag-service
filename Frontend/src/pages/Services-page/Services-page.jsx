@@ -5,10 +5,11 @@ import { FiPlus, FiArrowUpRight } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectIsLoading, selectSelectedWorksId } from '../../selector';
 import { useDebounce, useServicesData } from '../../hooks';
-import { WheelLoader, ServicesListSection } from '../../components';
+import { WheelLoader, ServicesListSection, LimitedAccess } from '../../components';
 import { deleteService, addService } from '../../actions';
 import { ServicesHeader, EmptyGroups, ActionToolbar } from './components';
 import { FooterServicesList } from '../../components';
+import { ROLE } from '../../constants';
 import styled from 'styled-components';
 
 const ServicesPageContainer = ({ className }) => {
@@ -19,7 +20,7 @@ const ServicesPageContainer = ({ className }) => {
 	const addedServicesId = useSelector(selectSelectedWorksId);
 
 	const dispatch = useDispatch();
-	const { complexes, works,totalCost,totalDuration } = useServicesData(requestDebounce);
+	const { complexes, works, totalCost, totalDuration } = useServicesData(requestDebounce);
 
 	const onSearchChange = ({ target }) => {
 		setSearchService(target.value);
@@ -38,24 +39,30 @@ const ServicesPageContainer = ({ className }) => {
 			<ServicesHeader />
 
 			{/* TODO PRIVATE CONTENT */}
-			<section className="management-panel">
-				<div className="management-actions">
-					<Link to="/account/services/add" className="utility-link">
-						<FiPlus />
-						<span>Добавить услугу</span>
-						<FiArrowUpRight className="link-arrow" />
-					</Link>
+			<LimitedAccess accessRoles={[ROLE.ADMIN, ROLE.MANAGER]}>
+				<section className="management-panel">
+					<div className="management-actions">
+						<Link to="/account/services/add" className="utility-link">
+							<FiPlus />
+							<span>Добавить услугу</span>
+							<FiArrowUpRight className="link-arrow" />
+						</Link>
 
-					<Link to="/account/services/add_complex" className="utility-link">
-						<FiPlus />
-						<span>Добавить комплекс работ</span>
-						<FiArrowUpRight className="link-arrow" />
-					</Link>
-				</div>
-			</section>
+						<Link to="/account/services/add_complex" className="utility-link">
+							<FiPlus />
+							<span>Добавить комплекс работ</span>
+							<FiArrowUpRight className="link-arrow" />
+						</Link>
+					</div>
+				</section>
+			</LimitedAccess>
 			{/* TODO PRIVATE CONTENT */}
 
-			<ActionToolbar onClearSearchLabel={onClearSearchLabel} onSearchChange={onSearchChange} searchService={searchService}/>
+			<ActionToolbar
+				onClearSearchLabel={onClearSearchLabel}
+				onSearchChange={onSearchChange}
+				searchService={searchService}
+			/>
 
 			<section className="services-section">
 				<div className="section-heading">
@@ -90,13 +97,13 @@ const ServicesPageContainer = ({ className }) => {
 							{complexes.length > 0 && (
 								<div className="search-group complexes-group">
 									<h3>Комплексы работ</h3>
-										<div className="services-grid">
-											<ServicesListSection
-												worksData={complexes}
-												onToggle={onToggleServiceItem}
-												selectedIds={addedServicesId}
-											/>
-										</div>
+									<div className="services-grid">
+										<ServicesListSection
+											worksData={complexes}
+											onToggle={onToggleServiceItem}
+											selectedIds={addedServicesId}
+										/>
+									</div>
 								</div>
 							)}
 						</div>
@@ -119,7 +126,11 @@ const ServicesPageContainer = ({ className }) => {
 						</div>
 					</div>
 				)}
-				<FooterServicesList selectedWorks={addedServicesId} totalCost={totalCost} totalDuration={totalDuration} />
+				<FooterServicesList
+					selectedWorks={addedServicesId}
+					totalCost={totalCost}
+					totalDuration={totalDuration}
+				/>
 			</section>
 		</main>
 	);
@@ -209,14 +220,6 @@ export const ServicesPage = styled(ServicesPageContainer)`
 		}
 	}
 
-	
-
-	
-
-	
-
-	
-
 	.services-section {
 		width: 100%;
 		min-height: 100px;
@@ -239,11 +242,7 @@ export const ServicesPage = styled(ServicesPageContainer)`
 	.complexes-panel {
 		padding: 18px;
 
-		background: linear-gradient(
-			145deg,
-			rgba(253, 184, 19, 0.055),
-			rgba(255, 255, 255, 0.018)
-		);
+		background: linear-gradient(145deg, rgba(253, 184, 19, 0.055), rgba(255, 255, 255, 0.018));
 
 		border: 1px solid rgba(253, 184, 19, 0.17);
 		border-radius: 15px;
@@ -251,11 +250,7 @@ export const ServicesPage = styled(ServicesPageContainer)`
 		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
 
 		.work-item {
-			background: linear-gradient(
-				135deg,
-				rgba(43, 41, 36, 0.92),
-				rgba(29, 31, 38, 0.96)
-			);
+			background: linear-gradient(135deg, rgba(43, 41, 36, 0.92), rgba(29, 31, 38, 0.96));
 
 			border-color: rgba(253, 184, 19, 0.15);
 		}
@@ -266,12 +261,7 @@ export const ServicesPage = styled(ServicesPageContainer)`
 
 		.work-item.selected {
 			background:
-				radial-gradient(
-					ellipse at 0% 50%,
-					rgba(253, 184, 19, 0.1),
-					transparent 65%
-				),
-				rgba(35, 36, 42, 0.96);
+				radial-gradient(ellipse at 0% 50%, rgba(253, 184, 19, 0.1), transparent 65%), rgba(35, 36, 42, 0.96);
 
 			border-color: rgba(253, 184, 19, 0.5);
 		}
