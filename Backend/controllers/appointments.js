@@ -15,8 +15,13 @@ async function createAppointments(userId, appointmentData) {
 	return newAppointment
 }
 
-async function getAppointments(date) {
-	return Appointments.find({date})
+async function getAppointments() {
+	const appointments = await Appointments.find({})
+		.sort({date: 1, startTime:1})
+		.populate('user')
+		.populate('car')
+		.populate('services')
+	return appointments
 }
 
 module.exports = {getAppointments, createAppointments}

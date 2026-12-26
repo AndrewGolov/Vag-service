@@ -18,7 +18,7 @@ import {
 import { Basket } from './components';
 import { GarageLayout, CarForm } from './pages/garage/components';
 import { UserServicesStory } from './pages/Acc-page/components/user-services-story/user-services-story';
-import { AppointmentsList } from './pages/Manager-pages/Appointments-list-page/components';
+import { AppointmentsListPage } from './pages/Manager-pages/Appointments-list-page/Appointments-list-page';
 
 export const router = createBrowserRouter([
 	{
@@ -98,7 +98,7 @@ export const router = createBrowserRouter([
 						children: [
 							{
 								path: 'client_appointments',
-								element: <AppointmentsList />,
+								element: <AppointmentsListPage />,
 							},
 						],
 					},

@@ -6,8 +6,13 @@ const PORT = process.env.PORT || 3001;
 const cookieParser = require("cookie-parser");
 const routes = require("./routes")
 
+
 app.use(express.json());
 app.use(cookieParser())
+app.use((req, res, next) => {
+	console.log(req.url, req.method)
+	next();
+})
 app.use('/api', routes)
 
 
