@@ -9,10 +9,7 @@ const routes = require("./routes")
 
 app.use(express.json());
 app.use(cookieParser())
-app.use((req, res, next) => {
-	console.log(req.url, req.method)
-	next();
-})
+
 app.use('/api', routes)
 
 

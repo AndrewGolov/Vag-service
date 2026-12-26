@@ -2,15 +2,15 @@ const express = require("express");
 
 const router = express.Router({mergeParams: true});
 const auth = require('../middleware/authenticated')
-
+const hasRole = require('../middleware/hasRole');
+const ROLES = require('../constants/ROLES');
 const mapWorks = require('../helpers/mapWorks.js');
 const mapServiceComplex = require('../helpers/mapServiceComplex.js');
 
 const {createWork, getWork} = require('../controllers/works');
 const {createServiceComplex, getServiceComplex} = require('../controllers/serviceComplex');
 
-
-router.post('/add', auth, async (req, res) => {
+router.post('/add', auth, hasRole([ROLES.ADMIN, ROLES.MANAGER]), async (req, res) => {
 	try {
 		const newWork = await createWork(req.body)
 		res.send({error: null, workData: newWork})
@@ -24,7 +24,7 @@ router.post('/add', auth, async (req, res) => {
 		res.status(500).json({error: 'Не удалось сохранить, ошибка сервера'});
 	}
 })
-router.post('/add_complex', auth, async (req, res) => {
+router.post('/add_complex', auth, hasRole([ROLES.ADMIN, ROLES.MANAGER]), async (req, res) => {
 	try {
 		const newComplex = await createServiceComplex(req.body)
 		res.send({error: null, complexData: newComplex})
@@ -38,7 +38,6 @@ router.post('/add_complex', auth, async (req, res) => {
 		res.status(500).json({error: 'Не удалось сохранить, ошибка сервера'});
 	}
 })
-
 router.get('/', auth, async (req, res) => {
 	try {
 		const searchValue = req.query.search?.trim()

@@ -1,5 +1,5 @@
 const {Schema, model} = require("mongoose");
-const ROLES = require('../constants/roles.js')
+const ROLES = require('../constants/ROLES.js')
 const UserSchema = new Schema({
 	login: {
 		type: String,
