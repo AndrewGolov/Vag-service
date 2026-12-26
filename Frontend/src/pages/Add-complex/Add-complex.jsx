@@ -22,9 +22,7 @@ const AddComplexContainer = ({ className }) => {
 		const isSelected = selectedWorksId.includes(id);
 
 		isSelected
-			? setSelectedWorksId((prev) =>
-					prev.filter((selectedId) => selectedId !== id),
-				)
+			? setSelectedWorksId((prev) => prev.filter((selectedId) => selectedId !== id))
 			: setSelectedWorksId((prev) => [...prev, id]);
 	};
 
@@ -40,24 +38,18 @@ const AddComplexContainer = ({ className }) => {
 		};
 
 		request('/api/services/add_complex', 'POST', complexData)
-			.then(({error, complexData}) => {
-				if(error) {
-					console.log(error)
-					throw new Error(error)
+			.then(({ error }) => {
+				if (error) {
+					console.log(error);
+					throw new Error(error);
 				}
-				console.log(complexData)
-				setNameComplex('')
-				setSelectedCategory(null)
-				setSelectedWorksId([])
-
+				setNameComplex('');
+				setSelectedCategory(null);
+				setSelectedWorksId([]);
 			})
 			.catch((e) => {
 				console.log(e);
-				dispatch(
-					setServerError(
-						'Ошибка сервера. Не удалось добавить новый комплекс...',
-					),
-				);
+				dispatch(setServerError('Ошибка сервера. Не удалось добавить новый комплекс...'));
 			})
 			.finally(() => setIsLoading(false));
 	};
@@ -98,21 +90,12 @@ const AddComplexContainer = ({ className }) => {
 				</div>
 			</div>
 
-			<button
-				type="button"
-				onClick={onSubmitForm}
-				className="submit-button"
-				disabled={isLoading}
-			>
+			<button type="button" onClick={onSubmitForm} className="submit-button" disabled={isLoading}>
 				<span>Добавить комплекс</span>
 				<span className="button-arrow">→</span>
 			</button>
 
-			<ServicesListSection
-				worksData={works}
-				onToggle={onToggleWork}
-				selectedIds={selectedWorksId}
-			/>
+			<ServicesListSection worksData={works} onToggle={onToggleWork} selectedIds={selectedWorksId} />
 
 			{isLoading && (
 				<div className="slots-loader-overlay">
@@ -130,11 +113,7 @@ export const AddComplex = styled(AddComplexContainer)`
 	padding: 30px;
 	margin: 20px auto;
 
-	background: linear-gradient(
-		145deg,
-		rgba(255, 255, 255, 0.075),
-		rgba(255, 255, 255, 0.025)
-	);
+	background: linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
 
 	border: 1px solid rgba(255, 255, 255, 0.11);
 	border-radius: 20px;
@@ -170,7 +149,6 @@ export const AddComplex = styled(AddComplexContainer)`
 		}
 	}
 
-	/* Поля формы */
 	.form-fields {
 		display: flex;
 		flex-direction: column;
@@ -189,7 +167,6 @@ export const AddComplex = styled(AddComplexContainer)`
 			font-weight: 600;
 		}
 
-		/* Обычный input */
 		input {
 			width: 100%;
 			height: 47px;
@@ -223,7 +200,6 @@ export const AddComplex = styled(AddComplexContainer)`
 			}
 		}
 
-		/* React Select */
 		.category-select__control {
 			min-height: 47px;
 			background: rgba(15, 16, 21, 0.65);
@@ -283,8 +259,7 @@ export const AddComplex = styled(AddComplexContainer)`
 			}
 		}
 
-		.category-select__control--menu-is-open
-			.category-select__dropdown-indicator {
+		.category-select__control--menu-is-open .category-select__dropdown-indicator {
 			color: #fdb813;
 			transform: rotate(180deg);
 		}
@@ -335,7 +310,6 @@ export const AddComplex = styled(AddComplexContainer)`
 		}
 	}
 
-	/* Кнопка добавления */
 	.submit-button {
 		display: flex;
 		align-items: center;
@@ -395,7 +369,6 @@ export const AddComplex = styled(AddComplexContainer)`
 		}
 	}
 
-	/* Загрузка */
 	.slots-loader-overlay {
 		position: absolute;
 		inset: 0;

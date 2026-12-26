@@ -2,15 +2,11 @@
 import { useSelector } from 'react-redux';
 import { AppointmentsList } from './components';
 import styled from 'styled-components';
-import { selectAppointmentsData, selectIsLoading } from '../../../selector';
-import { WheelLoader } from '../../../components';
+import { selectAppointmentsData } from '../../../selector';
 
 const AppointmentsListPageContainer = ({ className }) => {
 	/* TODO Позднее записи будут отображаться в календарной сетке */
 	const appData = useSelector(selectAppointmentsData);
-	const isLoading = useSelector(selectIsLoading);
-
-	if (isLoading) return <WheelLoader />;
 
 	return (
 		<div className={className}>

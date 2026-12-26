@@ -98,8 +98,6 @@ export const AccPage = styled(AccPageContainer)`
 		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 	}
 
-	/* Корзина */
-
 	.basket-link {
 		position: relative;
 
@@ -172,8 +170,6 @@ export const AccPage = styled(AccPageContainer)`
 		border-radius: 7px;
 	}
 
-	/* UserBar */
-
 	.user-bar {
 		display: flex;
 		align-items: center;
@@ -190,13 +186,10 @@ export const AccPage = styled(AccPageContainer)`
 
 		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
 
-		/* Внутренний компонент занимает ширину контейнера */
 		& > * {
 			width: 100%;
 		}
 	}
-
-	/* Нижняя часть панели */
 
 	.sidebar-footer {
 		display: flex;
@@ -216,8 +209,6 @@ export const AccPage = styled(AccPageContainer)`
 		letter-spacing: 2px;
 		text-align: center;
 	}
-
-	/* Основная область */
 
 	.main-wrapper {
 		position: relative;

@@ -66,12 +66,12 @@ const AppointmentFormPageContainer = ({ className }) => {
 	useEffect(() => {
 		dispatch(setLoading());
 		request('/api/account/my-garage')
-			.then(({cars, error}) => {
+			.then(({ cars, error }) => {
 				if (error) {
 					dispatch(setServerError(error));
 					return;
 				}
-							
+
 				dispatch(setCars(cars));
 			})
 			.catch((e) => {
@@ -106,7 +106,11 @@ const AppointmentFormPageContainer = ({ className }) => {
 					{/* Информация о записи */}
 					{isAppointmentSelectedData && (
 						<div className="appointment-info-animation">
-							<AppointmentInfo appointmentTime={appointmentTime} totalDuration={totalDuration} totalCost={totalCost} />
+							<AppointmentInfo
+								appointmentTime={appointmentTime}
+								totalDuration={totalDuration}
+								totalCost={totalCost}
+							/>
 						</div>
 					)}
 
@@ -207,7 +211,6 @@ export const AppointmentFormPage = styled(AppointmentFormPageContainer)`
 		background: rgba(255, 255, 255, 0.08);
 	}
 
-	/* Ссылка на выбор даты */
 	.choose-date-link {
 		display: flex;
 		align-items: center;

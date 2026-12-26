@@ -19,6 +19,7 @@ import { Basket } from './components';
 import { GarageLayout, CarForm } from './pages/garage/components';
 import { UserServicesStory } from './pages/Acc-page/components/user-services-story/user-services-story';
 import { AppointmentsListPage } from './pages/Manager-pages/Appointments-list-page/Appointments-list-page';
+import { ClientsListPage } from './pages/Manager-pages/Clients-list-page/Clients-list-page';
 
 export const router = createBrowserRouter([
 	{
@@ -99,6 +100,16 @@ export const router = createBrowserRouter([
 							{
 								path: 'client_appointments',
 								element: <AppointmentsListPage />,
+							},
+							{
+								path: 'clients',
+								element: <ClientsListPage />,
+							},
+							{
+								path: 'order',
+								element: (
+									<ErrorPage errorMessage="Приносим свои извинения, страница находится в стадии разработки" />
+								),
 							},
 						],
 					},

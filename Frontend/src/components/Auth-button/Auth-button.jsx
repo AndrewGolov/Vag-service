@@ -2,7 +2,6 @@
 import { Link, useNavigate } from 'react-router';
 import { FiUser } from 'react-icons/fi';
 import { IoExitOutline } from 'react-icons/io5';
-
 import { useSelector, useDispatch } from 'react-redux';
 import { selectUser } from '../../selector';
 import { request } from '../../utils';
@@ -20,7 +19,7 @@ const AuthButtonContainer = ({ className }) => {
 				return;
 			}
 			dispatch(logout());
-			dispatch(clearBasket())
+			dispatch(clearBasket());
 			navigate('/');
 		});
 	};

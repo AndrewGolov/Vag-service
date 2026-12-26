@@ -214,14 +214,12 @@ export const Calendar = styled(CalendarContainer)`
 		transition: color 0.2s ease;
 	}
 
-	/* Общие стили ячеек */
 	.calendar-day-cell {
 		transition:
 			background 0.2s ease,
 			box-shadow 0.2s ease;
 	}
 
-	/* Рабочие дни */
 	.calendar-day-cell--available {
 		cursor: pointer;
 
@@ -234,7 +232,6 @@ export const Calendar = styled(CalendarContainer)`
 		}
 	}
 
-	/* Выходные дни */
 	.calendar-day-cell--off {
 		background: rgba(110, 114, 125, 0.22);
 		cursor: not-allowed;
@@ -248,7 +245,6 @@ export const Calendar = styled(CalendarContainer)`
 		}
 	}
 
-	/* Прошедшие дни */
 	.calendar-day-cell--past {
 		background: rgba(110, 114, 125, 0.18);
 		cursor: not-allowed;
@@ -266,7 +262,6 @@ export const Calendar = styled(CalendarContainer)`
 		}
 	}
 
-	/* Сегодня */
 	.calendar-day-cell--today {
 		.fc-daygrid-day-frame {
 			background: rgba(46, 160, 67, 0.32);
@@ -280,7 +275,6 @@ export const Calendar = styled(CalendarContainer)`
 		}
 	}
 
-	/* Выбранная дата */
 	.calendar-day-cell--selected {
 		box-shadow: inset 0 0 0 2px #fdb813;
 
@@ -290,7 +284,6 @@ export const Calendar = styled(CalendarContainer)`
 		}
 	}
 
-	/* Даты соседних месяцев */
 	.calendar-day-cell--other {
 		opacity: 0.25;
 		pointer-events: none;
