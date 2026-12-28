@@ -19,7 +19,7 @@ router.get('/client_appointments', auth, hasRole([ROLES.MANAGER, ROLES.ADMIN]), 
 router.patch('/edit_appointment/:id', auth, hasRole([ROLES.MANAGER, ROLES.ADMIN]), async (req, res) => {
 	try {
 		const updatedAppData = await updateAppointmentStatus(req.params.id, { status: req.body.status });
-		console.log('Обновленнные данные обработчика:', updatedAppData);
+
 		res.send({ error: null, appointmentData: updatedAppData });
 	} catch (e) {
 		console.log(e.message, e.code);
