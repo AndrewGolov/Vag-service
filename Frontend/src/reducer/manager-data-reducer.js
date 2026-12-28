@@ -13,6 +13,14 @@ export const managerDataReducer = (state = initialManagerDataState, { type, payl
 				appointmentsData: payload,
 			};
 		}
+		case MANAGER_ACTIONS_TYPE.CHANGE_APPOINTMENT_STATUS: {
+			return {
+				...state,
+				appointmentsData: state.appointmentsData.map((app) =>
+					app._id === payload._id ? { ...app, status: payload.status } : app,
+				),
+			};
+		}
 
 		default:
 			return state;

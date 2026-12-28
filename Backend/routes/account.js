@@ -59,7 +59,19 @@ router.post('/my-garage/add', auth, async (req, res) => {
 });
 
 router.get('/', auth, async (req, res) => {
-	res.send({ error: null, user: mapUser(req.user) });
+	console.log('REQUEST_USER:', req.user);
+	try {
+		const user = await req.user.populate({
+			path: 'appointments',
+			populate: [{ path: 'car' }, { path: 'services' }, { path: 'user' }],
+		});
+		const respData = { ...mapUser(user), cars: mapCars(user.cars), services: user };
+
+		res.send({ error: null, user: respData });
+	} catch (e) {
+		console.log(e);
+		res.status(400).json({ error: e.message });
+	}
 });
 
 router.get('/my-garage', auth, async (req, res) => {

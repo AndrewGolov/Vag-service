@@ -1,8 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useSelector } from 'react-redux';
-import { AppointmentsList } from './components';
-import styled from 'styled-components';
+import { AppointmentsList } from '../../../components';
 import { selectAppointmentsData } from '../../../selector';
+import styled from 'styled-components';
 
 const AppointmentsListPageContainer = ({ className }) => {
 	/* TODO Позднее записи будут отображаться в календарной сетке */
@@ -25,7 +25,7 @@ const AppointmentsListPageContainer = ({ className }) => {
 			<div className="header-divider" />
 
 			<section className="appointments-section">
-				<AppointmentsList listData={appData} />
+				<AppointmentsList listData={appData} canChange={true} />
 			</section>
 		</div>
 	);

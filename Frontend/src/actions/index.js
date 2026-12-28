@@ -20,3 +20,4 @@ export * from './basket-actions/clear-total-cost-duration';
 export * from './basket-actions/load-user-basket';
 export * from './basket-actions/clear-basket';
 export * from './manager-actions/manager-action-type';
+export * from './manager-actions/change-appointment-status';
